@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use App\Events\ChatMessagesRead;
+use App\Events\ChatMessageSent;
+use App\Models\StoreStaff;
+use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
@@ -212,7 +216,11 @@ class ChatService
             throw $e;
         }
 
-        return $this->presentMessage($pesan->fresh('attachments'), $c, $sisi);
+        $hasil = $this->presentMessage($pesan->fresh('attachments'), $c, $sisi);
+
+        $this->siarkanPesan($c, $hasil, $sisi);
+
+        return $hasil;
     }
 
     /**
@@ -232,7 +240,104 @@ class ChatService
             return $n;
         });
 
+        $this->siarkanDibaca($c, (string) $c->sideOf($user), (int) $jumlah);
+
         return ['marked' => (int) $jumlah, 'unread_count' => 0];
+    }
+
+    /**
+     * Informasi koneksi WebSocket untuk aplikasi: kunci publik, alamat, dan kanal kotak masuk milik pengguna.
+     * Rahasia aplikasi tidak pernah dikirim.
+     *
+     * @return array<string, mixed>
+     */
+    public function realtime(User $user): array
+    {
+        $kunci = config('broadcasting.connections.reverb.key');
+
+        if (config('broadcasting.default') !== 'reverb' || blank($kunci)) {
+            return ['enabled' => false];
+        }
+
+        $opsi = (array) config('broadcasting.connections.reverb.options', []);
+
+        $staf = StoreStaff::query()->where('user_id', $user->id)->where('status', 'active')->get()
+            ->filter(fn ($s) => in_array(Conversation::STAFF_PERMISSION, $s->permissions ?? [], true))
+            ->pluck('store_id');
+
+        $toko = Store::query()
+            ->where(fn ($q) => $q->where('owner_id', $user->id)->orWhereIn('id', $staf))
+            ->orderBy('id')
+            ->pluck('uuid')
+            ->all();
+
+        return [
+            'enabled'       => true,
+            'key'           => (string) $kunci,
+            'host'          => $opsi['host'] ?? null,
+            'port'          => (int) ($opsi['port'] ?? 443),
+            'scheme'        => $opsi['scheme'] ?? 'https',
+            'auth_endpoint' => url('/api/v1/broadcasting/auth'),
+            'channels'      => [
+                'inbox'        => array_merge(['user.'.$user->uuid], array_map(fn (string $u) => 'store.'.$u, $toko)),
+                'conversation' => 'conversation.{id}',
+            ],
+            'events'        => ['message.sent', 'messages.read'],
+        ];
+    }
+
+    /**
+     * Menyiarkan pesan baru ke kanal percakapan dan kotak masuk pihak lawan.
+     * Kegagalan siaran hanya dicatat: pengiriman pesan tidak boleh ikut gagal.
+     *
+     * @param  array<string, mixed>  $pesan
+     */
+    private function siarkanPesan(Conversation $c, array $pesan, string $sisi): void
+    {
+        try {
+            $segar = Conversation::query()->with(['store', 'buyer'])->findOrFail($c->id);
+            $inbox = $sisi === Conversation::SIDE_BUYER ? 'store.'.$segar->store?->uuid : 'user.'.$segar->buyer?->uuid;
+
+            // "mine" bergantung pada penerima, jadi klien menghitungnya sendiri dari "side".
+            unset($pesan['mine']);
+
+            broadcast(new ChatMessageSent(
+                [
+                    'conversation_id' => $segar->uuid,
+                    'message'         => $pesan,
+                    'unread'          => ['buyer' => (int) $segar->buyer_unread_count, 'store' => (int) $segar->store_unread_count],
+                ],
+                ['conversation.'.$segar->uuid, $inbox]
+            ))->toOthers();
+        } catch (Throwable $e) {
+            Log::warning('Siaran chat gagal', ['jenis' => 'message.sent', 'kelas' => class_basename($e)]);
+        }
+    }
+
+    /** Menyiarkan penanda dibaca ke percakapan dan kotak masuk pembaca (untuk sinkron di perangkat lain). */
+    private function siarkanDibaca(Conversation $c, string $sisi, int $jumlah): void
+    {
+        if ($jumlah <= 0 || $sisi === '') {
+            return;
+        }
+
+        try {
+            $segar = Conversation::query()->with(['store', 'buyer'])->findOrFail($c->id);
+            $inbox = $sisi === Conversation::SIDE_BUYER ? 'user.'.$segar->buyer?->uuid : 'store.'.$segar->store?->uuid;
+
+            broadcast(new ChatMessagesRead(
+                [
+                    'conversation_id' => $segar->uuid,
+                    'reader_side'     => $sisi,
+                    'marked'          => $jumlah,
+                    'read_at'         => now()->toIso8601String(),
+                    'unread'          => ['buyer' => (int) $segar->buyer_unread_count, 'store' => (int) $segar->store_unread_count],
+                ],
+                ['conversation.'.$segar->uuid, $inbox]
+            ))->toOthers();
+        } catch (Throwable $e) {
+            Log::warning('Siaran chat gagal', ['jenis' => 'messages.read', 'kelas' => class_basename($e)]);
+        }
     }
 
     /** Foto pesan, hanya untuk peserta percakapan. */

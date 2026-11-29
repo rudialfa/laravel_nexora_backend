@@ -20,7 +20,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Registrasi: 10 per menit per alamat IP.
+        // Siaran real-time tidak boleh menahan permintaan lama jika server WebSocket mati.
+        config(['broadcasting.connections.reverb.client_options' => array_merge(
+            (array) config('broadcasting.connections.reverb.client_options', []),
+            ['timeout' => 2, 'connect_timeout' => 1]
+        )]);// Registrasi: 10 per menit per alamat IP.
         RateLimiter::for('register', function (Request $request) {
             return Limit::perMinute(10)->by((string) $request->ip());
         });

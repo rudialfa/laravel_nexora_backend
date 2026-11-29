@@ -90,6 +90,12 @@ class ChatController extends Controller
         return $this->chat->imageResponse($request->user(), $conversation, $message);
     }
 
+    /** GET /api/v1/chat/realtime */
+    public function realtime(Request $request): JsonResponse
+    {
+        return ApiResponse::success($this->chat->realtime($request->user()));
+    }
+
     /** GET /api/v1/chat/unread-count */
     public function unread(Request $request): JsonResponse
     {

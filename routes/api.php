@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\BiteshipWebhookController;
 use App\Http\Controllers\Api\AdminWithdrawalController;
 use App\Http\Controllers\Api\AdminDisputeController;
 use App\Http\Controllers\Api\CartController;
+use Illuminate\Support\Facades\Broadcast;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\DisputeController;
 use App\Http\Controllers\Api\SellerDisputeController;
@@ -284,6 +285,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/conversations/{conversation}/messages/{message}/image', [ChatController::class, 'image'])->whereUuid(['conversation', 'message'])->middleware('throttle:120,1,chat-poll');
         Route::get('/chat/unread-count', [ChatController::class, 'unread'])->middleware('throttle:120,1,chat-poll');
         Route::get('/seller/conversations', [ChatController::class, 'sellerIndex'])->middleware(['role:seller', 'seller.store', 'throttle:120,1,chat-poll']);
+
+        // Siaran real-time chat: autentikasi kanal privat (token Sanctum) dan informasi koneksi untuk aplikasi
+        Broadcast::routes(['middleware' => ['throttle:60,1,broadcast-auth']]);
+        Route::get('/chat/realtime', [ChatController::class, 'realtime'])->middleware('throttle:60,1,chat-realtime');
 
         // Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
         Route::prefix('cart')->middleware('throttle:120,1,cart')->group(function () {
