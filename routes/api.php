@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\BiteshipWebhookController;
 use App\Http\Controllers\Api\AdminWithdrawalController;
 use App\Http\Controllers\Api\AdminDisputeController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\DisputeController;
 use App\Http\Controllers\Api\SellerDisputeController;
 use App\Http\Controllers\Api\FollowController;
@@ -272,6 +273,17 @@ Route::prefix('v1')->group(function () {
             Route::post('/refunds/{refund}/complete', [AdminDisputeController::class, 'completeRefund'])->whereUuid('refund');
             Route::post('/refunds/{refund}/fail', [AdminDisputeController::class, 'failRefund'])->whereUuid('refund');
         });
+
+        // Chat pembeli dan seller (API polling; siaran real-time menyusul sebagai lapisan terpisah)
+        Route::post('/stores/{slug}/conversation', [ChatController::class, 'start'])->middleware('throttle:20,1,chat-start');
+        Route::get('/conversations', [ChatController::class, 'buyerIndex'])->middleware('throttle:120,1,chat-poll');
+        Route::get('/conversations/{conversation}', [ChatController::class, 'show'])->whereUuid('conversation')->middleware('throttle:120,1,chat-poll');
+        Route::get('/conversations/{conversation}/messages', [ChatController::class, 'messages'])->whereUuid('conversation')->middleware('throttle:120,1,chat-poll');
+        Route::post('/conversations/{conversation}/messages', [ChatController::class, 'send'])->whereUuid('conversation')->middleware('throttle:30,1,chat-send');
+        Route::post('/conversations/{conversation}/read', [ChatController::class, 'read'])->whereUuid('conversation')->middleware('throttle:120,1,chat-poll');
+        Route::get('/conversations/{conversation}/messages/{message}/image', [ChatController::class, 'image'])->whereUuid(['conversation', 'message'])->middleware('throttle:120,1,chat-poll');
+        Route::get('/chat/unread-count', [ChatController::class, 'unread'])->middleware('throttle:120,1,chat-poll');
+        Route::get('/seller/conversations', [ChatController::class, 'sellerIndex'])->middleware(['role:seller', 'seller.store', 'throttle:120,1,chat-poll']);
 
         // Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
         Route::prefix('cart')->middleware('throttle:120,1,cart')->group(function () {
