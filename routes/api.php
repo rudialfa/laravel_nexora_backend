@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\BiteshipWebhookController;
 use App\Http\Controllers\Api\AdminWithdrawalController;
 use App\Http\Controllers\Api\AdminDisputeController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\NotificationController;
 use Illuminate\Support\Facades\Broadcast;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\DisputeController;
@@ -289,6 +290,19 @@ Route::prefix('v1')->group(function () {
         // Siaran real-time chat: autentikasi kanal privat (token Sanctum) dan informasi koneksi untuk aplikasi
         Broadcast::routes(['middleware' => ['throttle:60,1,broadcast-auth']]);
         Route::get('/chat/realtime', [ChatController::class, 'realtime'])->middleware('throttle:60,1,chat-realtime');
+
+        // Notifikasi dalam aplikasi, pengaturan push per kategori, dan perangkat
+        Route::prefix('notifications')->middleware('throttle:120,1,notifications')->group(function () {
+            Route::get('/', [NotificationController::class, 'index']);
+            Route::get('/unread-count', [NotificationController::class, 'unreadCount']);
+            Route::post('/read-all', [NotificationController::class, 'readAll']);
+            Route::post('/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification');
+            Route::delete('/{notification}', [NotificationController::class, 'destroy'])->whereUuid('notification');
+        });
+        Route::get('/notification-settings', [NotificationController::class, 'settings'])->middleware('throttle:60,1,notification-settings');
+        Route::put('/notification-settings', [NotificationController::class, 'updateSettings'])->middleware('throttle:30,1,notification-settings-write');
+        Route::post('/devices', [NotificationController::class, 'registerDevice'])->middleware('throttle:30,1,devices');
+        Route::delete('/devices', [NotificationController::class, 'removeDevice'])->middleware('throttle:30,1,devices');
 
         // Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
         Route::prefix('cart')->middleware('throttle:120,1,cart')->group(function () {

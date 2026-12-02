@@ -13,7 +13,15 @@ class OrderStatusHistory extends Model
     /** Setiap perubahan status pesanan juga menggerakkan dompet toko (dana ditahan, dicairkan, atau dibalik). */
     protected static function booted(): void
     {
-        static::created(fn (OrderStatusHistory $riwayat) => app(\App\Services\FinanceService::class)->handleStatusChange($riwayat));
+        static::created(function (OrderStatusHistory $riwayat) {
+            app(\App\Services\FinanceService::class)->handleStatusChange($riwayat);
+
+            try {
+                app(\App\Services\NotificationService::class)->orderStatusChanged($riwayat);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Notifikasi pesanan gagal', ['kelas' => class_basename($e)]);
+            }
+        });
     }
 
     protected $fillable = [

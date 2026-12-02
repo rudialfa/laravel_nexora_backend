@@ -220,6 +220,12 @@ class ChatService
 
         $this->siarkanPesan($c, $hasil, $sisi);
 
+        try {
+            app(\App\Services\NotificationService::class)->chatMessage($c, $hasil, $sisi);
+        } catch (Throwable $e) {
+            Log::warning('Notifikasi chat gagal', ['kelas' => class_basename($e)]);
+        }
+
         return $hasil;
     }
 
@@ -241,6 +247,12 @@ class ChatService
         });
 
         $this->siarkanDibaca($c, (string) $c->sideOf($user), (int) $jumlah);
+
+        try {
+            app(\App\Services\NotificationService::class)->chatRead($user, $c);
+        } catch (Throwable $e) {
+            Log::warning('Notifikasi chat gagal', ['kelas' => class_basename($e)]);
+        }
 
         return ['marked' => (int) $jumlah, 'unread_count' => 0];
     }

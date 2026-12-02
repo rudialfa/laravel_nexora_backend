@@ -20,6 +20,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \App\Support\NotificationHooks::register();
+
         // Siaran real-time tidak boleh menahan permintaan lama jika server WebSocket mati.
         config(['broadcasting.connections.reverb.client_options' => array_merge(
             (array) config('broadcasting.connections.reverb.client_options', []),
