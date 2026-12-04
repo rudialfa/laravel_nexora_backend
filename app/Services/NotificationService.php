@@ -137,6 +137,16 @@ class NotificationService
                 break;
 
             case Order::STATUS_CANCELLED:
+                if ($h->actor_type === Order::ACTOR_ADMIN) {
+                    $alasan   = trim(Str::after((string) $h->note, 'Dibatalkan admin:'));
+                    $tambahan = $alasan !== '' ? " Alasan: {$alasan}." : '';
+                    $dana     = $h->from_status !== Order::STATUS_PENDING_PAYMENT ? ' Dana Anda akan dikembalikan.' : '';
+
+                    $this->kirimKe($buyer, 'order', 'order.cancelled_admin', 'Pesanan dibatalkan admin', "Pesanan {$nomor} dibatalkan oleh admin Nexora.{$tambahan}{$dana}", $target);
+                    $this->kirimKe($owner, 'order', 'order.cancelled_admin', 'Pesanan dibatalkan admin', "Pesanan {$nomor} dibatalkan oleh admin Nexora.{$tambahan}", $target);
+
+                    break;
+                }
                 if ($h->actor_type === Order::ACTOR_SELLER) {
                     $this->kirimKe($buyer, 'order', 'order.cancelled', 'Pesanan dibatalkan penjual', "Pesanan {$nomor} dibatalkan oleh penjual. Dana Anda akan dikembalikan.", $target);
                 } elseif (

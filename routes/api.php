@@ -344,7 +344,22 @@ Route::prefix('v1')->group(function () {
             });
         });
 
-        // Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
+        // Admin: pesanan, pembayaran, log webhook, dan laporan platform
+Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix('admin')->group(function () {
+    Route::middleware('throttle:60,1,admin-trx-baca')->group(function () {
+        Route::get('/orders', [\App\Http\Controllers\Api\AdminOrderController::class, 'index']);
+        Route::get('/orders/{uuid}', [\App\Http\Controllers\Api\AdminOrderController::class, 'show'])->whereUuid('uuid');
+        Route::get('/payments', [\App\Http\Controllers\Api\AdminPaymentController::class, 'payments']);
+        Route::get('/webhook-logs', [\App\Http\Controllers\Api\AdminPaymentController::class, 'webhookLogs']);
+        Route::get('/webhook-logs/{id}', [\App\Http\Controllers\Api\AdminPaymentController::class, 'webhookLog'])->whereNumber('id');
+        Route::get('/reports/platform', [\App\Http\Controllers\Api\AdminReportController::class, 'platform']);
+    });
+
+    Route::post('/orders/{uuid}/cancel', [\App\Http\Controllers\Api\AdminOrderController::class, 'cancel'])
+        ->whereUuid('uuid')
+        ->middleware('throttle:30,1,admin-trx-tulis');
+});
+// Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
         Route::prefix('cart')->middleware('throttle:120,1,cart')->group(function () {
             Route::get('/', [CartController::class, 'index']);
             Route::delete('/', [CartController::class, 'clear']);
