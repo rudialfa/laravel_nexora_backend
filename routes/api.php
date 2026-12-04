@@ -81,6 +81,12 @@ Route::prefix('v1')->group(function () {
     // ---- Katalog publik (tanpa login), maksimal 120 permintaan per menit per alamat IP ----
     Route::middleware('throttle:120,1,catalog')->group(function () {
         Route::get('/home', [HomeController::class, 'index']);
+    Route::get('/home/sections', [\App\Http\Controllers\Api\PublicContentController::class, 'sections']);
+    Route::get('/pages', [\App\Http\Controllers\Api\PublicContentController::class, 'pages']);
+    Route::get('/pages/{slug}', [\App\Http\Controllers\Api\PublicContentController::class, 'page'])->where('slug', '[a-z0-9\-]+');
+    Route::get('/ecosystem-apps', [\App\Http\Controllers\Api\PublicContentController::class, 'apps']);
+    Route::get('/ecosystem-apps/{slug}', [\App\Http\Controllers\Api\PublicContentController::class, 'app'])->where('slug', '[a-z0-9\-]+');
+    Route::get('/settings/public', [\App\Http\Controllers\Api\PublicContentController::class, 'settings']);
 
         Route::get('/categories', [CategoryController::class, 'index']);
         Route::get('/categories/{slug}', [CategoryController::class, 'show'])->where('slug', '[a-z0-9\-]+');
@@ -395,6 +401,16 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix(
         Route::post('/ecosystem-apps/{slug}/image/{type}', [$c, 'appImage'])->where('slug', '[a-z0-9\-]+')->where('type', 'icon|banner');
     });
 });
+// Admin: pengaturan marketplace
+Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix('admin')->group(function () {
+    Route::get('/settings', [\App\Http\Controllers\Api\AdminSettingController::class, 'index'])
+        ->middleware('throttle:60,1,admin-setting-baca');
+
+    Route::put('/settings/{name}', [\App\Http\Controllers\Api\AdminSettingController::class, 'update'])
+        ->where('name', '[a-z0-9_.]+')
+        ->middleware('throttle:30,1,admin-setting-tulis');
+});
+
 // Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
         Route::prefix('cart')->middleware('throttle:120,1,cart')->group(function () {
             Route::get('/', [CartController::class, 'index']);
