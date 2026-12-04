@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Middleware\BlockDevelopmentRoutes;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\EnsureSellerMember;
 use App\Http\Middleware\ResolveSellerStore;
 use App\Support\ApiResponse;
@@ -38,6 +40,13 @@ return Application::configure(basePath: dirname(__DIR__))
     // Nexora adalah API murni dan tidak punya halaman login.
     // Untuk /api/* jangan mengalihkan tamu ke route "login" (tidak ada),
     // cukup lempar error 401 yang diubah menjadi JSON di bawah.
+    // Header keamanan, blokir rute uji di production, dan batas laju pengaman (per IP) untuk semua /api/*.
+    $middleware->api(append: [
+        SecurityHeaders::class,
+        BlockDevelopmentRoutes::class,
+        'throttle:600,1,api-global',
+    ]);
+
     $middleware->redirectGuestsTo(
         fn(Request $request) => $request->is('api/*') ? null : '/'
         );

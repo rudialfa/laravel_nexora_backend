@@ -427,7 +427,10 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix(
         Route::post('/store-applications', [StoreApplicationController::class, 'store'])
             ->middleware('throttle:5,60,store-application');
 
-        // ---- Staf toko: kelola hanya oleh pemilik; /seller/me untuk pemilik dan staf ----
+        // ---- Hapus akun sendiri (butuh password; ditolak bila masih ada transaksi berjalan) ----
+    Route::delete('/me', [ProfileController::class, 'destroy'])->middleware('throttle:5,1,account-delete');
+
+    // ---- Staf toko: kelola hanya oleh pemilik; /seller/me untuk pemilik dan staf ----
     Route::prefix('seller/staff')->middleware(['role:seller', 'throttle:30,1,seller-staff'])->group(function () {
         Route::get('/', [SellerStaffController::class, 'index'])->middleware('seller.store');
         Route::post('/', [SellerStaffController::class, 'store'])->middleware('seller.store:editable');

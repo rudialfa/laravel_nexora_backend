@@ -7,6 +7,8 @@ use App\Http\Requests\Profile\ChangePasswordRequest;
 use App\Http\Requests\Profile\UpdateAvatarRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
+use App\Http\Requests\Profile\DeleteAccountRequest;
+use App\Services\AccountDeletionService;
 use App\Services\ProfileService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -43,6 +45,14 @@ class ProfileController extends Controller
         $user = $this->profile->replaceAvatar($request->user(), $request->file('avatar'), $request);
 
         return ApiResponse::success(new UserResource($user), 'Foto profil berhasil diperbarui.');
+    }
+
+    /** DELETE /api/v1/me: hapus akun sendiri (anonimisasi), wajib password. */
+    public function destroy(DeleteAccountRequest $request, AccountDeletionService $deletion): JsonResponse
+    {
+        $deletion->delete($request->user(), (string) $request->validated('password'), $request);
+
+        return ApiResponse::success(null, 'Akun Anda telah dihapus.');
     }
 
     /** DELETE /api/v1/me/avatar */
