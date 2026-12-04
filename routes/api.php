@@ -359,6 +359,42 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix(
         ->whereUuid('uuid')
         ->middleware('throttle:30,1,admin-trx-tulis');
 });
+// Admin: banner, bagian beranda, halaman statis, dan aplikasi ekosistem
+Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix('admin')->group(function () {
+    $c = \App\Http\Controllers\Api\AdminContentController::class;
+
+    Route::middleware('throttle:60,1,admin-konten-baca')->group(function () use ($c) {
+        Route::get('/banners', [$c, 'banners']);
+        Route::get('/home-sections', [$c, 'sections']);
+        Route::get('/pages', [$c, 'pages']);
+        Route::get('/pages/{slug}', [$c, 'page'])->where('slug', '[a-z0-9\-]+');
+        Route::get('/ecosystem-apps', [$c, 'apps']);
+        Route::get('/ecosystem-apps/{slug}', [$c, 'app'])->where('slug', '[a-z0-9\-]+');
+    });
+
+    Route::middleware('throttle:30,1,admin-konten-tulis')->group(function () use ($c) {
+        Route::post('/banners', [$c, 'createBanner']);
+        Route::post('/banners/reorder', [$c, 'reorderBanners']);
+        Route::patch('/banners/{id}', [$c, 'updateBanner'])->whereNumber('id');
+        Route::delete('/banners/{id}', [$c, 'deleteBanner'])->whereNumber('id');
+
+        Route::post('/home-sections', [$c, 'createSection']);
+        Route::post('/home-sections/reorder', [$c, 'reorderSections']);
+        Route::patch('/home-sections/{id}', [$c, 'updateSection'])->whereNumber('id');
+        Route::delete('/home-sections/{id}', [$c, 'deleteSection'])->whereNumber('id');
+
+        Route::post('/pages', [$c, 'createPage']);
+        Route::patch('/pages/{slug}', [$c, 'updatePage'])->where('slug', '[a-z0-9\-]+');
+        Route::delete('/pages/{slug}', [$c, 'deletePage'])->where('slug', '[a-z0-9\-]+');
+
+        Route::patch('/ecosystem-apps/{slug}', [$c, 'updateApp'])->where('slug', '[a-z0-9\-]+');
+    });
+
+    Route::middleware('throttle:20,1,admin-konten-gambar')->group(function () use ($c) {
+        Route::post('/banners/{id}/image', [$c, 'bannerImage'])->whereNumber('id');
+        Route::post('/ecosystem-apps/{slug}/image/{type}', [$c, 'appImage'])->where('slug', '[a-z0-9\-]+')->where('type', 'icon|banner');
+    });
+});
 // Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
         Route::prefix('cart')->middleware('throttle:120,1,cart')->group(function () {
             Route::get('/', [CartController::class, 'index']);
