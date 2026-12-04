@@ -51,7 +51,7 @@ class SecurityAuditTest extends TestCase
     public function test_semua_rute_api_dilindungi_sesuai_perannya(): void
     {
         $publik = [
-            'GET brands', 'GET categories', 'GET categories/{slug}', 'GET ecosystem-apps', 'GET ecosystem-apps/{slug}',
+            'GET app-config', 'GET brands', 'GET categories', 'GET categories/{slug}', 'GET ecosystem-apps', 'GET ecosystem-apps/{slug}',
             'GET home', 'GET home/sections', 'GET pages', 'GET pages/{slug}', 'GET ping', 'GET products',
             'GET products/{slug}', 'GET products/{slug}/questions', 'GET products/{slug}/related', 'GET products/{slug}/reviews',
             'GET settings/public', 'GET stores/{slug}', 'GET stores/{slug}/reviews',

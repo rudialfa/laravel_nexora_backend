@@ -551,3 +551,16 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix(
         });
     }
 });
+
+// ---- Konfigurasi aplikasi (merek, warna, bagian beranda) ----
+Route::prefix('v1')->group(function () {
+    Route::get('/app-config', [\App\Http\Controllers\Api\AppConfigController::class, 'show'])
+        ->middleware('throttle:60,1,app-config');
+
+    Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix('admin')->group(function () {
+        Route::post('/branding/logo', [\App\Http\Controllers\Api\AdminBrandingController::class, 'logo'])
+            ->middleware('throttle:10,1,admin-branding');
+        Route::delete('/branding/logo', [\App\Http\Controllers\Api\AdminBrandingController::class, 'destroyLogo'])
+            ->middleware('throttle:10,1,admin-branding');
+    });
+});
