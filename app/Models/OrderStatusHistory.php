@@ -17,6 +17,12 @@ class OrderStatusHistory extends Model
             app(\App\Services\FinanceService::class)->handleStatusChange($riwayat);
 
             try {
+                app(\App\Services\SalesStatsService::class)->handleStatusChange($riwayat);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Statistik penjualan gagal', ['kelas' => class_basename($e)]);
+            }
+
+            try {
                 app(\App\Services\NotificationService::class)->orderStatusChanged($riwayat);
             } catch (\Throwable $e) {
                 \Illuminate\Support\Facades\Log::warning('Notifikasi pesanan gagal', ['kelas' => class_basename($e)]);

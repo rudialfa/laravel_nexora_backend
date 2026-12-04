@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\BiteshipWebhookController;
 use App\Http\Controllers\Api\AdminWithdrawalController;
 use App\Http\Controllers\Api\AdminDisputeController;
 use App\Http\Controllers\Api\CartController;
+use App\Http\Controllers\Api\SellerReportController;
 use App\Http\Controllers\Api\NotificationController;
 use Illuminate\Support\Facades\Broadcast;
 use App\Http\Controllers\Api\ChatController;
@@ -303,6 +304,18 @@ Route::prefix('v1')->group(function () {
         Route::put('/notification-settings', [NotificationController::class, 'updateSettings'])->middleware('throttle:30,1,notification-settings-write');
         Route::post('/devices', [NotificationController::class, 'registerDevice'])->middleware('throttle:30,1,devices');
         Route::delete('/devices', [NotificationController::class, 'removeDevice'])->middleware('throttle:30,1,devices');
+
+        // Dashboard dan laporan seller
+        Route::prefix('seller')->middleware(['role:seller', 'seller.store'])->group(function () {
+            Route::get('/dashboard', [SellerReportController::class, 'dashboard'])->middleware('throttle:60,1,seller-dashboard');
+
+            Route::prefix('reports')->middleware('throttle:30,1,seller-reports')->group(function () {
+                Route::get('/sales', [SellerReportController::class, 'sales']);
+                Route::get('/products', [SellerReportController::class, 'products']);
+                Route::get('/orders', [SellerReportController::class, 'orders']);
+                Route::get('/low-stock', [SellerReportController::class, 'lowStock']);
+            });
+        });
 
         // Keranjang belanja: hanya milik pengguna yang login, maksimal 120 permintaan per menit
         Route::prefix('cart')->middleware('throttle:120,1,cart')->group(function () {
