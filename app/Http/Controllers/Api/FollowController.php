@@ -47,7 +47,7 @@ class FollowController extends Controller
     /** GET /api/v1/seller/followers */
     public function followers(ListFollowsRequest $request): JsonResponse
     {
-        $toko  = Store::query()->where('owner_id', $request->user()->id)->firstOrFail();
+        $toko  = $request->attributes->get('store');
         $hasil = $this->follows->followersOf($toko, $request->validated());
 
         return response()->json([

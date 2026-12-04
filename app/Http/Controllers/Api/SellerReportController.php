@@ -67,6 +67,6 @@ class SellerReportController extends Controller
 
     private function toko(Request $request): Store
     {
-        return Store::query()->where('owner_id', $request->user()->id)->firstOrFail();
+        return $request->attributes->get('store');
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureSellerMember;
 use App\Http\Middleware\ResolveSellerStore;
 use App\Support\ApiResponse;
 use Illuminate\Auth\AuthenticationException;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         'active'       => EnsureAccountIsActive::class,
         'role'         => RoleMiddleware::class,
         'seller.store' => ResolveSellerStore::class,
+        'seller.member' => EnsureSellerMember::class,
     ]);
 
     // Nexora adalah API murni dan tidak punya halaman login.

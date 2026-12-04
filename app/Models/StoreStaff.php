@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StoreStaff extends Model
 {
+    /** Izin yang boleh diberikan pemilik kepada staf. */
+    public const PERMISSIONS = ['products.manage', 'orders.manage', 'chat.reply', 'vouchers.manage', 'reports.view'];
+
     protected $table = 'store_staff';
 
     protected $fillable = [

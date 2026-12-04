@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\AdminDisputeController;
 use App\Http\Controllers\Api\AdminModerationController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\SellerReportController;
+use App\Http\Controllers\Api\SellerStaffController;
 use App\Http\Controllers\Api\NotificationController;
 use Illuminate\Support\Facades\Broadcast;
 use App\Http\Controllers\Api\ChatController;
@@ -155,11 +156,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/vouchers/validate', [VoucherController::class, 'check'])->middleware('throttle:20,1,voucher-check');
 
         // Voucher toko (seller): hanya milik toko sendiri
-        Route::prefix('seller/vouchers')->middleware('role:seller')->group(function () {
-            Route::get('/', [SellerVoucherController::class, 'index'])->middleware('seller.store');
-            Route::get('/{voucher}', [SellerVoucherController::class, 'show'])->whereUuid('voucher')->middleware('seller.store');
+        Route::prefix('seller/vouchers')->middleware('seller.member')->group(function () {
+            Route::get('/', [SellerVoucherController::class, 'index'])->middleware('seller.store:vouchers.manage');
+            Route::get('/{voucher}', [SellerVoucherController::class, 'show'])->whereUuid('voucher')->middleware('seller.store:vouchers.manage');
 
-            Route::middleware(['seller.store:editable', 'throttle:60,1,seller-vouchers'])->group(function () {
+            Route::middleware(['seller.store:editable,vouchers.manage', 'throttle:60,1,seller-vouchers'])->group(function () {
                 Route::post('/', [SellerVoucherController::class, 'store']);
                 Route::patch('/{voucher}', [SellerVoucherController::class, 'update'])->whereUuid('voucher');
                 Route::delete('/{voucher}', [SellerVoucherController::class, 'destroy'])->whereUuid('voucher');
@@ -196,11 +197,11 @@ Route::prefix('v1')->group(function () {
         });
 
         // Pesanan toko (seller): hanya pesanan yang sudah dibayar milik toko sendiri
-        Route::prefix('seller/orders')->middleware('role:seller')->group(function () {
-            Route::get('/', [SellerOrderController::class, 'index'])->middleware('seller.store');
-            Route::get('/{order}', [SellerOrderController::class, 'show'])->whereUuid('order')->middleware('seller.store');
+        Route::prefix('seller/orders')->middleware('seller.member')->group(function () {
+            Route::get('/', [SellerOrderController::class, 'index'])->middleware('seller.store:orders.manage');
+            Route::get('/{order}', [SellerOrderController::class, 'show'])->whereUuid('order')->middleware('seller.store:orders.manage');
 
-            Route::middleware(['seller.store:editable', 'throttle:60,1,seller-orders'])->group(function () {
+            Route::middleware(['seller.store:editable,orders.manage', 'throttle:60,1,seller-orders'])->group(function () {
                 Route::post('/{order}/process', [SellerOrderController::class, 'process'])->whereUuid('order');
                 Route::post('/{order}/pack', [SellerOrderController::class, 'pack'])->whereUuid('order');
                 Route::post('/{order}/cancel', [SellerOrderController::class, 'cancel'])->whereUuid('order');
@@ -208,8 +209,8 @@ Route::prefix('v1')->group(function () {
         });
 
         // Pengiriman: seller meminta kurir, pembeli dan seller melihat pelacakan
-        Route::post('/seller/orders/{order}/ship', [SellerOrderController::class, 'ship'])->whereUuid('order')->middleware(['role:seller', 'seller.store:editable', 'throttle:10,1,seller-ship']);
-        Route::get('/seller/orders/{order}/tracking', [TrackingController::class, 'seller'])->whereUuid('order')->middleware(['role:seller', 'seller.store', 'throttle:60,1,tracking']);
+        Route::post('/seller/orders/{order}/ship', [SellerOrderController::class, 'ship'])->whereUuid('order')->middleware(['seller.member', 'seller.store:editable,orders.manage', 'throttle:10,1,seller-ship']);
+        Route::get('/seller/orders/{order}/tracking', [TrackingController::class, 'seller'])->whereUuid('order')->middleware(['seller.member', 'seller.store:orders.manage', 'throttle:60,1,tracking']);
         Route::get('/orders/{order}/tracking', [TrackingController::class, 'buyer'])->whereUuid('order')->middleware('throttle:60,1,tracking');
 
         // Keuangan seller: saldo, mutasi, penghasilan per pesanan, dan penarikan dana
@@ -238,11 +239,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/products/{slug}/questions', [QuestionController::class, 'ask'])->middleware('throttle:10,1,question-create');
 
         // Ulasan dan pertanyaan pada produk toko (seller)
-        Route::prefix('seller')->middleware(['role:seller', 'throttle:60,1,seller-feedback'])->group(function () {
-            Route::get('/reviews', [SellerFeedbackController::class, 'reviews'])->middleware('seller.store');
-            Route::post('/reviews/{review}/reply', [SellerFeedbackController::class, 'reply'])->whereUuid('review')->middleware('seller.store:editable');
-            Route::get('/questions', [SellerFeedbackController::class, 'questions'])->middleware('seller.store');
-            Route::post('/questions/{question}/answer', [SellerFeedbackController::class, 'answer'])->whereUuid('question')->middleware('seller.store:editable');
+        Route::prefix('seller')->middleware(['seller.member', 'throttle:60,1,seller-feedback'])->group(function () {
+            Route::get('/reviews', [SellerFeedbackController::class, 'reviews'])->middleware('seller.store:chat.reply');
+            Route::post('/reviews/{review}/reply', [SellerFeedbackController::class, 'reply'])->whereUuid('review')->middleware('seller.store:editable,chat.reply');
+            Route::get('/questions', [SellerFeedbackController::class, 'questions'])->middleware('seller.store:chat.reply');
+            Route::post('/questions/{question}/answer', [SellerFeedbackController::class, 'answer'])->whereUuid('question')->middleware('seller.store:editable,chat.reply');
         });
 
         // Wishlist pembeli
@@ -257,7 +258,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/stores/{slug}/follow', [FollowController::class, 'follow'])->middleware('throttle:30,1,follow-write');
         Route::delete('/stores/{slug}/follow', [FollowController::class, 'unfollow'])->middleware('throttle:30,1,follow-write');
         Route::get('/following', [FollowController::class, 'following'])->middleware('throttle:60,1,following');
-        Route::get('/seller/followers', [FollowController::class, 'followers'])->middleware(['role:seller', 'seller.store', 'throttle:60,1,seller-followers']);
+        Route::get('/seller/followers', [FollowController::class, 'followers'])->middleware(['seller.member', 'seller.store:reports.view', 'throttle:60,1,seller-followers']);
 
         // Komplain pembeli
         Route::post('/orders/{order}/dispute', [DisputeController::class, 'store'])->whereUuid('order')->middleware('throttle:5,1,dispute-create');
@@ -265,10 +266,10 @@ Route::prefix('v1')->group(function () {
         Route::get('/disputes/{dispute}', [DisputeController::class, 'show'])->whereUuid('dispute')->middleware('throttle:60,1,disputes');
 
         // Komplain pada pesanan toko (seller)
-        Route::prefix('seller/disputes')->middleware(['role:seller', 'throttle:60,1,seller-disputes'])->group(function () {
-            Route::get('/', [SellerDisputeController::class, 'index'])->middleware('seller.store');
-            Route::get('/{dispute}', [SellerDisputeController::class, 'show'])->whereUuid('dispute')->middleware('seller.store');
-            Route::post('/{dispute}/respond', [SellerDisputeController::class, 'respond'])->whereUuid('dispute')->middleware('seller.store:editable');
+        Route::prefix('seller/disputes')->middleware(['seller.member', 'throttle:60,1,seller-disputes'])->group(function () {
+            Route::get('/', [SellerDisputeController::class, 'index'])->middleware('seller.store:orders.manage');
+            Route::get('/{dispute}', [SellerDisputeController::class, 'show'])->whereUuid('dispute')->middleware('seller.store:orders.manage');
+            Route::post('/{dispute}/respond', [SellerDisputeController::class, 'respond'])->whereUuid('dispute')->middleware('seller.store:editable,orders.manage');
         });
 
         // Keputusan komplain dan pengembalian dana (admin)
@@ -293,7 +294,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/conversations/{conversation}/read', [ChatController::class, 'read'])->whereUuid('conversation')->middleware('throttle:120,1,chat-poll');
         Route::get('/conversations/{conversation}/messages/{message}/image', [ChatController::class, 'image'])->whereUuid(['conversation', 'message'])->middleware('throttle:120,1,chat-poll');
         Route::get('/chat/unread-count', [ChatController::class, 'unread'])->middleware('throttle:120,1,chat-poll');
-        Route::get('/seller/conversations', [ChatController::class, 'sellerIndex'])->middleware(['role:seller', 'seller.store', 'throttle:120,1,chat-poll']);
+        Route::get('/seller/conversations', [ChatController::class, 'sellerIndex'])->middleware(['seller.member', 'seller.store:chat.reply', 'throttle:120,1,chat-poll']);
 
         // Siaran real-time chat: autentikasi kanal privat (token Sanctum) dan informasi koneksi untuk aplikasi
         Broadcast::routes(['middleware' => ['throttle:60,1,broadcast-auth']]);
@@ -313,7 +314,7 @@ Route::prefix('v1')->group(function () {
         Route::delete('/devices', [NotificationController::class, 'removeDevice'])->middleware('throttle:30,1,devices');
 
         // Dashboard dan laporan seller
-        Route::prefix('seller')->middleware(['role:seller', 'seller.store'])->group(function () {
+        Route::prefix('seller')->middleware(['seller.member', 'seller.store:reports.view'])->group(function () {
             Route::get('/dashboard', [SellerReportController::class, 'dashboard'])->middleware('throttle:60,1,seller-dashboard');
 
             Route::prefix('reports')->middleware('throttle:30,1,seller-reports')->group(function () {
@@ -426,7 +427,16 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix(
         Route::post('/store-applications', [StoreApplicationController::class, 'store'])
             ->middleware('throttle:5,60,store-application');
 
-        // ---- Khusus seller: hanya menyentuh toko milik sendiri ----
+        // ---- Staf toko: kelola hanya oleh pemilik; /seller/me untuk pemilik dan staf ----
+    Route::prefix('seller/staff')->middleware(['role:seller', 'throttle:30,1,seller-staff'])->group(function () {
+        Route::get('/', [SellerStaffController::class, 'index'])->middleware('seller.store');
+        Route::post('/', [SellerStaffController::class, 'store'])->middleware('seller.store:editable');
+        Route::patch('/{uuid}', [SellerStaffController::class, 'update'])->whereUuid('uuid')->middleware('seller.store:editable');
+        Route::delete('/{uuid}', [SellerStaffController::class, 'destroy'])->whereUuid('uuid')->middleware('seller.store:editable');
+    });
+    Route::get('/seller/me', [SellerStaffController::class, 'me'])->middleware(['seller.member', 'seller.store:member', 'throttle:60,1,seller-me']);
+
+    // ---- Khusus seller: hanya menyentuh toko milik sendiri ----
         // seller.store          : boleh melihat walau toko ditangguhkan/ditutup
         // seller.store:editable : hanya jika toko berstatus aktif (semua perubahan)
         Route::prefix('seller/store')->middleware('role:seller')->group(function () {
@@ -452,13 +462,13 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix(
         });
 
         // ---- Khusus seller: produk milik tokonya sendiri ----
-        Route::prefix('seller/products')->middleware('role:seller')->group(function () {
-            Route::get('/', [SellerProductController::class, 'index'])->middleware('seller.store');
+        Route::prefix('seller/products')->middleware('seller.member')->group(function () {
+            Route::get('/', [SellerProductController::class, 'index'])->middleware('seller.store:products.manage');
             Route::get('/{product}', [SellerProductController::class, 'show'])
-                ->whereUuid('product')->middleware('seller.store');
+                ->whereUuid('product')->middleware('seller.store:products.manage');
 
             // Semua perubahan: toko harus aktif, maksimal 60 permintaan per menit per pengguna
-            Route::middleware(['seller.store:editable', 'throttle:60,1,seller-catalog'])->group(function () {
+            Route::middleware(['seller.store:editable,products.manage', 'throttle:60,1,seller-catalog'])->group(function () {
                 Route::post('/', [SellerProductController::class, 'store']);
                 Route::patch('/{product}', [SellerProductController::class, 'update'])->whereUuid('product');
                 Route::delete('/{product}', [SellerProductController::class, 'destroy'])->whereUuid('product');

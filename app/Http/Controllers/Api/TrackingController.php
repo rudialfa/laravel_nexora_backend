@@ -29,7 +29,7 @@ class TrackingController extends Controller
     /** GET /api/v1/seller/orders/{order}/tracking */
     public function seller(Request $request, string $order): JsonResponse
     {
-        $toko    = Store::query()->where('owner_id', $request->user()->id)->firstOrFail();
+        $toko    = $request->attributes->get('store');
         $pesanan = $this->orders->findForStore($toko, $order);
 
         return ApiResponse::success($this->shipments->tracking($pesanan, 'seller'));

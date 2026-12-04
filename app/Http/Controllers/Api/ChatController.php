@@ -39,7 +39,7 @@ class ChatController extends Controller
     /** GET /api/v1/seller/conversations */
     public function sellerIndex(ListConversationsRequest $request): JsonResponse
     {
-        $toko = Store::query()->where('owner_id', $request->user()->id)->firstOrFail();
+        $toko = $request->attributes->get('store');
 
         return $this->daftar($this->chat->listForStore($toko, $request->validated()));
     }
