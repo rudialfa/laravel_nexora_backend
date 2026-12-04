@@ -52,10 +52,10 @@ class NotificationService
      * @param  array<string, mixed>|null  $target  contoh: ['type' => 'order', 'id' => uuid]
      * @param  array<string, mixed>  $extra
      */
-    public function notify(User $user, string $category, string $type, string $title, string $body, ?array $target = null, array $extra = []): ?DatabaseNotification
+    public function notify(?User $user, string $category, string $type, string $title, string $body, ?array $target = null, array $extra = []): ?DatabaseNotification
     {
         try {
-            if (! in_array($category, NotificationSetting::CATEGORIES, true)) {
+            if ($user === null || ! in_array($category, NotificationSetting::CATEGORIES, true)) {
                 return null;
             }
 

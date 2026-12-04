@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\BiteshipWebhookController;
 use App\Http\Controllers\Api\AdminWithdrawalController;
 use App\Http\Controllers\Api\AdminDisputeController;
+use App\Http\Controllers\Api\AdminModerationController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\SellerReportController;
 use App\Http\Controllers\Api\NotificationController;
@@ -314,6 +315,32 @@ Route::prefix('v1')->group(function () {
                 Route::get('/products', [SellerReportController::class, 'products']);
                 Route::get('/orders', [SellerReportController::class, 'orders']);
                 Route::get('/low-stock', [SellerReportController::class, 'lowStock']);
+            });
+        });
+
+        // Moderasi admin: pengguna, toko, produk, dan log audit
+        Route::prefix('admin')->middleware(['role:admin|super_admin'])->group(function () {
+            Route::middleware('throttle:60,1,admin-moderation-read')->group(function () {
+                Route::get('/users', [AdminModerationController::class, 'users']);
+                Route::get('/users/{user}', [AdminModerationController::class, 'showUser'])->whereUuid('user');
+                Route::get('/stores', [AdminModerationController::class, 'stores']);
+                Route::get('/stores/{store}', [AdminModerationController::class, 'showStore'])->whereUuid('store');
+                Route::get('/products', [AdminModerationController::class, 'products']);
+                Route::get('/products/{product}', [AdminModerationController::class, 'showProduct'])->whereUuid('product');
+                Route::get('/audit-logs', [AdminModerationController::class, 'logs']);
+            });
+
+            Route::middleware('throttle:30,1,admin-moderation-write')->group(function () {
+                Route::post('/users/{user}/suspend', [AdminModerationController::class, 'suspendUser'])->whereUuid('user');
+                Route::post('/users/{user}/restore', [AdminModerationController::class, 'restoreUser'])->whereUuid('user');
+                Route::post('/stores/{store}/suspend', [AdminModerationController::class, 'suspendStore'])->whereUuid('store');
+                Route::post('/stores/{store}/close', [AdminModerationController::class, 'closeStore'])->whereUuid('store');
+                Route::post('/stores/{store}/restore', [AdminModerationController::class, 'restoreStore'])->whereUuid('store');
+                Route::patch('/stores/{store}/commission', [AdminModerationController::class, 'setCommission'])->whereUuid('store');
+                Route::post('/products/{product}/feature', [AdminModerationController::class, 'featureProduct'])->whereUuid('product');
+                Route::post('/products/{product}/unfeature', [AdminModerationController::class, 'unfeatureProduct'])->whereUuid('product');
+                Route::post('/products/{product}/suspend', [AdminModerationController::class, 'suspendProduct'])->whereUuid('product');
+                Route::post('/products/{product}/restore', [AdminModerationController::class, 'restoreProduct'])->whereUuid('product');
             });
         });
 
