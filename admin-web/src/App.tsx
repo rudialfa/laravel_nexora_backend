@@ -4,6 +4,7 @@ import { useAuth } from './auth';
 import Layout from './Layout';
 import { NAV } from './nav';
 import Catalog from './pages/Catalog';
+import Content from './pages/Content';
 import Dashboard from './pages/Dashboard';
 import Disputes from './pages/Disputes';
 import Login from './pages/Login';
@@ -30,6 +31,7 @@ const HALAMAN: Record<string, ReactElement> = {
   '/penarikan': <Withdrawals />,
   '/voucher': <Vouchers />,
   '/katalog': <Catalog />,
+  '/konten': <Content />,
 };
 
 function Guard() {
