@@ -42,7 +42,7 @@ type Query = Record<string, string | number | boolean | null | undefined>;
 type Options = { query?: Query; body?: unknown; form?: FormData };
 
 function buildUrl(path: string, query?: Query): string {
-  const u = new URL(BASE.replace(/\/$/, '') + path);
+  const u = new URL(BASE.replace(/\/$/, '') + path, window.location.origin);
   for (const [k, v] of Object.entries(query ?? {})) {
     if (v === undefined || v === null || v === '') continue;
     u.searchParams.set(k, typeof v === 'boolean' ? (v ? '1' : '0') : String(v));
