@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
 import Layout from './Layout';
 import { NAV } from './nav';
+import AuditLogs from './pages/AuditLogs';
 import Catalog from './pages/Catalog';
 import Content from './pages/Content';
 import Dashboard from './pages/Dashboard';
@@ -13,8 +14,9 @@ import Payments from './pages/Payments';
 import Placeholder from './pages/Placeholder';
 import Products from './pages/Products';
 import Refunds from './pages/Refunds';
-import StoreApplications from './pages/StoreApplications';
+import Settings from './pages/Settings';
 import Stores from './pages/Stores';
+import StoreApplications from './pages/StoreApplications';
 import Users from './pages/Users';
 import Vouchers from './pages/Vouchers';
 import Withdrawals from './pages/Withdrawals';
@@ -32,6 +34,8 @@ const HALAMAN: Record<string, ReactElement> = {
   '/voucher': <Vouchers />,
   '/katalog': <Catalog />,
   '/konten': <Content />,
+  '/pengaturan': <Settings />,
+  '/log-audit': <AuditLogs />,
 };
 
 function Guard() {
