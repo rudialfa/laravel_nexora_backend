@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
 import Layout from './Layout';
 import { NAV } from './nav';
+import Catalog from './pages/Catalog';
 import Dashboard from './pages/Dashboard';
 import Disputes from './pages/Disputes';
 import Login from './pages/Login';
@@ -28,6 +29,7 @@ const HALAMAN: Record<string, ReactElement> = {
   '/refund': <Refunds />,
   '/penarikan': <Withdrawals />,
   '/voucher': <Vouchers />,
+  '/katalog': <Catalog />,
 };
 
 function Guard() {
