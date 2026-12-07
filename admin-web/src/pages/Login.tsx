@@ -1,0 +1,64 @@
+import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { ApiError } from '../api';
+import { useAuth } from '../auth';
+
+export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+
+  async function kirim(e: FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    setFieldErrors({});
+    try {
+      await login(email, password);
+      navigate('/', { replace: true });
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+        setFieldErrors(err.errors ?? {});
+      } else {
+        setError('Terjadi kesalahan tak terduga.');
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="login-wrap">
+      <form className="card login-card" onSubmit={kirim}>
+        <h1>Nexora Admin</h1>
+        <p className="muted">Masuk dengan akun admin atau superadmin.</p>
+        {error && <div className="error-box">{error}</div>}
+        <label>
+          Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+          {fieldErrors.email && <small className="field-error">{fieldErrors.email[0]}</small>}
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete="current-password"
+            required
+          />
+          {fieldErrors.password && <small className="field-error">{fieldErrors.password[0]}</small>}
+        </label>
+        <button className="btn primary" type="submit" disabled={busy}>
+          {busy ? 'Memproses...' : 'Masuk'}
+        </button>
+      </form>
+    </div>
+  );
+}

@@ -57,12 +57,13 @@ class OrderService
     /** @return array<string, mixed> $peran: buyer atau seller */
     public function present(Order $o, string $peran): array
     {
-        $o->loadMissing(['store', 'items', 'statusHistories', 'shipment']);
+        $o->loadMissing(['store', 'items', 'statusHistories', 'shipment', 'checkoutGroup']);
 
         $disk = Storage::disk('public');
 
         return [
             'id'                => $o->uuid,
+            'checkout_id'       => $o->checkoutGroup?->uuid,
             'number'            => $o->number,
             'status'            => $o->status,
             'store'             => ['id' => $o->store?->uuid, 'name' => $o->store?->name, 'slug' => $o->store?->slug],

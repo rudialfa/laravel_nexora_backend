@@ -1,0 +1,30 @@
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth } from './auth';
+import Layout from './Layout';
+import { NAV } from './nav';
+import Dashboard from './pages/Dashboard';
+import Login from './pages/Login';
+import Placeholder from './pages/Placeholder';
+
+function Guard() {
+  const { user } = useAuth();
+  const loc = useLocation();
+  if (!user) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
+  return <Layout />;
+}
+
+export default function App() {
+  const { user } = useAuth();
+  return (
+    <Routes>
+      <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
+      <Route element={<Guard />}>
+        <Route index element={<Dashboard />} />
+        {NAV.filter((n) => n.path !== '/').map((n) => (
+          <Route key={n.path} path={n.path} element={<Placeholder title={n.label} />} />
+        ))}
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
