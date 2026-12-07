@@ -4,18 +4,28 @@ import { useAuth } from './auth';
 import Layout from './Layout';
 import { NAV } from './nav';
 import Dashboard from './pages/Dashboard';
+import Disputes from './pages/Disputes';
 import Login from './pages/Login';
 import Orders from './pages/Orders';
+import Payments from './pages/Payments';
 import Placeholder from './pages/Placeholder';
 import Products from './pages/Products';
+import Refunds from './pages/Refunds';
+import StoreApplications from './pages/StoreApplications';
 import Stores from './pages/Stores';
 import Users from './pages/Users';
+import Withdrawals from './pages/Withdrawals';
 
 const HALAMAN: Record<string, ReactElement> = {
+  '/pengajuan-toko': <StoreApplications />,
   '/pengguna': <Users />,
   '/toko': <Stores />,
   '/produk': <Products />,
   '/pesanan': <Orders />,
+  '/pembayaran': <Payments />,
+  '/komplain': <Disputes />,
+  '/refund': <Refunds />,
+  '/penarikan': <Withdrawals />,
 };
 
 function Guard() {
