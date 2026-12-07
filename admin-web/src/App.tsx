@@ -1,10 +1,22 @@
+import type { ReactElement } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
 import Layout from './Layout';
 import { NAV } from './nav';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
+import Orders from './pages/Orders';
 import Placeholder from './pages/Placeholder';
+import Products from './pages/Products';
+import Stores from './pages/Stores';
+import Users from './pages/Users';
+
+const HALAMAN: Record<string, ReactElement> = {
+  '/pengguna': <Users />,
+  '/toko': <Stores />,
+  '/produk': <Products />,
+  '/pesanan': <Orders />,
+};
 
 function Guard() {
   const { user } = useAuth();
@@ -21,7 +33,7 @@ export default function App() {
       <Route element={<Guard />}>
         <Route index element={<Dashboard />} />
         {NAV.filter((n) => n.path !== '/').map((n) => (
-          <Route key={n.path} path={n.path} element={<Placeholder title={n.label} />} />
+          <Route key={n.path} path={n.path} element={HALAMAN[n.path] ?? <Placeholder title={n.label} />} />
         ))}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
