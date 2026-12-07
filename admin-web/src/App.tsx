@@ -14,6 +14,7 @@ import Refunds from './pages/Refunds';
 import StoreApplications from './pages/StoreApplications';
 import Stores from './pages/Stores';
 import Users from './pages/Users';
+import Vouchers from './pages/Vouchers';
 import Withdrawals from './pages/Withdrawals';
 
 const HALAMAN: Record<string, ReactElement> = {
@@ -26,6 +27,7 @@ const HALAMAN: Record<string, ReactElement> = {
   '/komplain': <Disputes />,
   '/refund': <Refunds />,
   '/penarikan': <Withdrawals />,
+  '/voucher': <Vouchers />,
 };
 
 function Guard() {
