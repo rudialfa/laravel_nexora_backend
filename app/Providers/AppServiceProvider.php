@@ -64,7 +64,7 @@ class AppServiceProvider extends ServiceProvider
         // Tautan verifikasi memakai UUID (bukan nomor urut) dan bertanda tangan digital.
         VerifyEmail::createUrlUsing(function (object $notifiable) {
             return URL::temporarySignedRoute(
-                'verification.verify',
+                'verification.web',
                 now()->addMinutes((int) config('auth.verification.expire', 60)),
                 [
                     'id'   => $notifiable->uuid,
