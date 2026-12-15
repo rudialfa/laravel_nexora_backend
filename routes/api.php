@@ -587,3 +587,21 @@ Route::prefix('v1')->group(function () {
         Route::post('/orders/{order}/cancel', [$c, 'cancel'])->whereUuid('order')->middleware('throttle:10,1,ppob-batal');
     });
 });
+// ---- Admin: layanan digital (PPOB) ----
+Route::prefix('v1/admin/ppob')->middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->group(function () {
+    $c = \App\Http\Controllers\Api\AdminPpobController::class;
+
+    Route::middleware('throttle:60,1,admin-ppob-baca')->group(function () use ($c) {
+        Route::get('/summary', [$c, 'summary']);
+        Route::get('/orders', [$c, 'orders']);
+        Route::get('/orders/{uuid}', [$c, 'order'])->whereUuid('uuid');
+        Route::get('/products', [$c, 'products']);
+    });
+
+    Route::middleware('throttle:30,1,admin-ppob-tulis')->group(function () use ($c) {
+        Route::post('/orders/{uuid}/recheck', [$c, 'recheck'])->whereUuid('uuid');
+        Route::post('/orders/{uuid}/refund/complete', [$c, 'completeRefund'])->whereUuid('uuid');
+        Route::post('/orders/{uuid}/refund/fail', [$c, 'failRefund'])->whereUuid('uuid');
+        Route::patch('/products/{uuid}', [$c, 'updateProduct'])->whereUuid('uuid');
+    });
+});
