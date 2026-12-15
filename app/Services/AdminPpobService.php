@@ -87,7 +87,7 @@ class AdminPpobService
 
         return [
             'items' => collect($h->items())->map(fn (PpobOrder $o) => $this->ringkas($o))->values()->all(),
-            'meta'  => ['page' => $h->currentPage(), 'per_page' => $h->perPage(), 'total' => $h->total(), 'last_page' => $h->lastPage()],
+            'meta'  => ['current_page' => $h->currentPage(), 'per_page' => $h->perPage(), 'total' => $h->total(), 'last_page' => $h->lastPage()],
         ];
     }
 
@@ -229,7 +229,7 @@ class AdminPpobService
 
         return [
             'items' => collect($h->items())->map(fn (PpobProduct $p) => $this->ringkasProduk($p))->values()->all(),
-            'meta'  => ['page' => $h->currentPage(), 'per_page' => $h->perPage(), 'total' => $h->total(), 'last_page' => $h->lastPage()],
+            'meta'  => ['current_page' => $h->currentPage(), 'per_page' => $h->perPage(), 'total' => $h->total(), 'last_page' => $h->lastPage()],
         ];
     }
 

@@ -12,6 +12,7 @@ import Login from './pages/Login';
 import Orders from './pages/Orders';
 import Payments from './pages/Payments';
 import Placeholder from './pages/Placeholder';
+import Ppob from './pages/Ppob';
 import Products from './pages/Products';
 import Refunds from './pages/Refunds';
 import Settings from './pages/Settings';
@@ -31,6 +32,7 @@ const HALAMAN: Record<string, ReactElement> = {
   '/komplain': <Disputes />,
   '/refund': <Refunds />,
   '/penarikan': <Withdrawals />,
+  '/layanan-digital': <Ppob />,
   '/voucher': <Vouchers />,
   '/katalog': <Catalog />,
   '/konten': <Content />,

@@ -11,6 +11,7 @@ export const NAV: NavItem[] = [
   { path: '/komplain', label: 'Komplain', group: 'Transaksi' },
   { path: '/refund', label: 'Refund', group: 'Transaksi' },
   { path: '/penarikan', label: 'Penarikan dana', group: 'Transaksi' },
+  { path: '/layanan-digital', label: 'Layanan digital', group: 'Transaksi' },
   { path: '/voucher', label: 'Voucher', group: 'Konten dan katalog' },
   { path: '/katalog', label: 'Katalog', group: 'Konten dan katalog' },
   { path: '/konten', label: 'Konten', group: 'Konten dan katalog' },
