@@ -564,3 +564,26 @@ Route::prefix('v1')->group(function () {
             ->middleware('throttle:10,1,admin-branding');
     });
 });
+
+// ---- Layanan digital (PPOB): pulsa, data, PLN, e-wallet ----
+Route::prefix('v1')->group(function () {
+    // Callback IAK: tanpa login (keamanan dari signature).
+    Route::post('/webhooks/iak', \App\Http\Controllers\Api\IakWebhookController::class)->middleware('throttle:120,1,iak-webhook');
+
+    Route::middleware(['auth:sanctum', 'active'])->prefix('ppob')->group(function () {
+        $c = \App\Http\Controllers\Api\PpobController::class;
+
+        Route::middleware('throttle:120,1,ppob-katalog')->group(function () use ($c) {
+            Route::get('/products', [$c, 'products']);
+            Route::get('/brands', [$c, 'brands']);
+        });
+
+        Route::middleware('throttle:60,1,ppob-pesanan')->group(function () use ($c) {
+            Route::get('/orders', [$c, 'index']);
+            Route::get('/orders/{order}', [$c, 'show'])->whereUuid('order');
+        });
+
+        Route::post('/orders', [$c, 'store'])->middleware('throttle:10,1,ppob-buat');
+        Route::post('/orders/{order}/cancel', [$c, 'cancel'])->whereUuid('order')->middleware('throttle:10,1,ppob-batal');
+    });
+});

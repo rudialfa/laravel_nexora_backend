@@ -249,6 +249,13 @@ class PaymentService
             return $selesai(WebhookLog::STATUS_FAILED, 'Signature tidak valid.', 403, false);
         }
 
+        // Pesanan layanan digital (PPOB) berawalan NXP- dan diproses PpobService.
+        if (str_starts_with($payload['order_id'], 'NXP-')) {
+            $ppob = app(\App\Services\PpobService::class)->handleNotification($payload);
+
+            return $selesai($ppob['status'], $ppob['message'], $ppob['http'], true);
+        }
+
         $payment = Payment::query()->where('midtrans_order_id', $payload['order_id'])->first();
 
         if ($payment === null) {

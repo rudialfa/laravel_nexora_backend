@@ -25,3 +25,6 @@ Schedule::command('queue:prune-failed', ['--hours' => (int) config('housekeeping
     ->dailyAt('02:40')->timezone($zona)->onOneServer();
 
 Schedule::command('nexora:daily-summary')->dailyAt('07:00')->timezone($zona)->onOneServer();
+// Layanan digital (PPOB). Tidak berbuat apa-apa selama PPOB_ENABLED=false.
+Schedule::command('ppob:check-pending')->everyMinute()->withoutOverlapping(5)->onOneServer();
+Schedule::command('ppob:expire-orders')->everyMinute()->withoutOverlapping(5)->onOneServer();
