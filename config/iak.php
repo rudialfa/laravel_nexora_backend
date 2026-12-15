@@ -8,11 +8,11 @@ return [
         'prod' => env('IAK_API_KEY_PROD'),
     ],
     'prepaid_url' => [
-        'dev' => 'https://prepaid.iak.dev',
-        'prod' => 'https://prepaid.iak.id',
+        'dev' => env('IAK_PREPAID_URL_DEV', 'https://prepaid.iak.dev'),
+        'prod' => env('IAK_PREPAID_URL_PROD', 'https://prepaid.iak.id'),
     ],
     'postpaid_url' => [
-        'dev' => 'https://testpostpaid.mobilepulsa.net',
-        'prod' => 'https://mobilepulsa.net',
+        'dev' => env('IAK_POSTPAID_URL_DEV', 'https://testpostpaid.mobilepulsa.net'),
+        'prod' => env('IAK_POSTPAID_URL_PROD', 'https://mobilepulsa.net'),
     ],
 ];
