@@ -51,8 +51,8 @@ class PpobController extends Controller
         $d = $request->validate([
             'product'     => ['required', 'uuid'],
             'customer_id' => ['required', 'string', 'max:50'],
-            'method'      => ['required', Rule::in([PaymentService::METHOD_BANK, PaymentService::METHOD_QRIS])],
-            'bank'        => ['required_if:method,' . PaymentService::METHOD_BANK, 'nullable', Rule::in(['bca', 'bni', 'bri', 'permata'])],
+            'method'      => ['nullable', 'string', 'max:30'], // diabaikan: metode dipilih di halaman Snap
+            'bank'        => ['nullable', 'string', 'max:20'],
         ]);
 
         $order = $this->ppob->createOrder($request->user(), $d);

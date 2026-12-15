@@ -102,7 +102,7 @@ class PpobService
     // ------------------------------------------------------------- PESANAN
 
     /**
-     * @param  array<string, mixed>  $d  product (uuid), customer_id, method, bank
+     * @param  array<string, mixed>  $d  product (uuid), customer_id
      *
      * @throws ValidationException
      * @throws MidtransException
@@ -110,13 +110,6 @@ class PpobService
     public function createOrder(User $user, array $d): PpobOrder
     {
         $this->ensureEnabled();
-
-        $metode = (string) $d['method'];
-        $bank   = $metode === PaymentService::METHOD_BANK ? strtolower((string) ($d['bank'] ?? '')) : null;
-
-        if (! in_array($metode, (array) Setting::getValue('payment.allowed_types', [PaymentService::METHOD_BANK]), true)) {
-            $this->reject('method', PaymentService::PESAN_METODE);
-        }
 
         $produk = PpobProduct::query()->sellable()
             ->whereIn('type', $this->jenisAktif())
@@ -149,12 +142,7 @@ class PpobService
         $total = $harga + $biaya;
         $nomor = 'NXP-' . now()->format('ymdHis') . '-' . Str::upper(Str::random(5));
         $refId = 'NX-' . Str::upper(Str::random(20));
-
         $menit = (int) config('ppob_orders.payment_expiry_minutes', 30);
-
-        if ($metode === PaymentService::METHOD_QRIS) {
-            $menit = min($menit, (int) config('midtrans.qris_expiry_minutes', 60));
-        }
 
         $item = [['id' => Str::limit((string) $produk->product_code, 50, ''), 'price' => $harga, 'quantity' => 1, 'name' => Str::limit((string) $produk->name, 50, '')]];
 
@@ -162,42 +150,19 @@ class PpobService
             $item[] = ['id' => 'SERVICE_FEE', 'price' => $biaya, 'quantity' => 1, 'name' => 'Biaya layanan'];
         }
 
-        $payload = [
-            'payment_type'        => $metode,
+        // Pembayaran lewat halaman Snap Midtrans: pembeli memilih metode di sana.
+        $res = $this->midtrans->snap([
             'transaction_details' => ['order_id' => $nomor, 'gross_amount' => $total],
             'item_details'        => $item,
             'customer_details'    => ['first_name' => Str::limit((string) $user->name, 100, ''), 'email' => $user->email],
-            'custom_expiry'       => ['order_time' => now()->format('Y-m-d H:i:s O'), 'expiry_duration' => $menit, 'unit' => 'minute'],
-        ];
+            'expiry'              => ['start_time' => now()->format('Y-m-d H:i:s O'), 'unit' => 'minutes', 'duration' => $menit],
+        ]);
 
-        if ($metode === PaymentService::METHOD_BANK) {
-            $payload['bank_transfer'] = ['bank' => $bank];
-        } else {
-            $payload['qris'] = ['acquirer' => (string) config('midtrans.qris_acquirer', 'gopay')];
-        }
+        $token = $res['token'] ?? null;
+        $url   = $res['redirect_url'] ?? null;
 
-        $res = $this->midtrans->charge($payload);
-
-        $va     = null;
-        $detail = [];
-
-        if ($metode === PaymentService::METHOD_BANK) {
-            $va = $bank === 'permata' ? ($res['permata_va_number'] ?? null) : ($res['va_numbers'][0]['va_number'] ?? null);
-
-            if (blank($va)) {
-                throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
-            }
-
-            $detail = ['expiry_time' => $res['expiry_time'] ?? null];
-        } else {
-            $qrUrl    = collect($res['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
-            $qrString = $res['qr_string'] ?? null;
-
-            if (blank($qrUrl) && blank($qrString)) {
-                throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
-            }
-
-            $detail = ['qr_string' => $qrString, 'qr_url' => $qrUrl, 'acquirer' => $res['acquirer'] ?? config('midtrans.qris_acquirer')];
+        if (blank($token) || blank($url)) {
+            throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
         }
 
         try {
@@ -219,11 +184,11 @@ class PpobService
                 'status'                  => PpobOrder::STATUS_PENDING_PAYMENT,
                 'payment_status'          => Payment::STATUS_PENDING,
                 'midtrans_order_id'       => $nomor,
-                'midtrans_transaction_id' => $res['transaction_id'] ?? null,
-                'payment_type'            => $metode,
-                'bank'                    => $bank,
-                'va_number'               => $va,
-                'payment_details'         => $detail,
+                'midtrans_transaction_id' => null,
+                'payment_type'            => 'snap',
+                'bank'                    => null,
+                'va_number'               => null,
+                'payment_details'         => ['snap_token' => $token, 'redirect_url' => $url],
                 'payment_expires_at'      => now()->addMinutes($menit),
             ])->save();
         } catch (Throwable $e) {
@@ -298,11 +263,12 @@ class PpobService
             'service_fee'    => (int) $o->service_fee,
             'gross_amount'   => (int) $o->gross_amount,
             'payment'        => [
-                'method'             => $o->payment_type,
+                'method'             => $o->payment_type === 'snap' ? null : $o->payment_type,
                 'bank'               => $o->bank,
                 'va_number'          => $o->va_number,
                 'qr_string'          => $d['qr_string'] ?? null,
                 'qr_url'             => $d['qr_url'] ?? null,
+                'redirect_url'        => $menunggu ? ($d['redirect_url'] ?? null) : null,
                 'expires_at'         => $o->payment_expires_at?->toIso8601String(),
                 'expires_in_seconds' => $menunggu ? max(0, (int) floor(now()->diffInSeconds($o->payment_expires_at, false))) : 0,
             ],
@@ -358,6 +324,8 @@ class PpobService
 
         $hasil = DB::transaction(function () use ($order, $payload, $baru, &$proses) {
             $o = PpobOrder::query()->lockForUpdate()->findOrFail($order->id);
+
+            $this->catatPembayaran($o, $payload);
 
             if ($o->payment_status === Payment::STATUS_PAID || $o->payment_status === $baru) {
                 return ['status' => WebhookLog::STATUS_IGNORED, 'message' => 'Notifikasi sudah pernah diproses.'];
@@ -576,6 +544,24 @@ class PpobService
             });
 
         return $jumlah;
+    }
+
+    /** Mencatat metode yang dipilih pembeli di halaman Snap (dari notifikasi Midtrans). */
+    private function catatPembayaran(PpobOrder $o, array $p): void
+    {
+        $va   = $p['va_numbers'][0] ?? [];
+        $bank = $va['bank'] ?? (isset($p['permata_va_number']) ? 'permata' : ($p['bank'] ?? null));
+
+        $perubahan = array_filter([
+            'payment_type'            => $p['payment_type'] ?? null,
+            'bank'                    => filled($bank) ? strtolower((string) $bank) : null,
+            'va_number'               => $va['va_number'] ?? ($p['permata_va_number'] ?? null),
+            'midtrans_transaction_id' => $p['transaction_id'] ?? null,
+        ], fn ($v) => filled($v));
+
+        if ($perubahan !== []) {
+            $o->forceFill($perubahan)->save();
+        }
     }
 
     // -------------------------------------------------------------- PRIVAT

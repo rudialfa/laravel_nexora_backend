@@ -7,6 +7,7 @@ return [
     'client_key'    => env('MIDTRANS_CLIENT_KEY'),
     'is_production' => $produksi,
     'base_url'      => $produksi ? 'https://api.midtrans.com' : 'https://api.sandbox.midtrans.com',
+    'snap_url'      => $produksi ? 'https://app.midtrans.com' : 'https://app.sandbox.midtrans.com',
     'timeout'       => 15,
 
     // Bank virtual account yang ditawarkan.

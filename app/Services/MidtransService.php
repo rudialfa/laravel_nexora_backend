@@ -21,6 +21,12 @@ class MidtransService
         return $this->kirim('/v2/charge', $payload);
     }
 
+    /** Membuat transaksi Snap (halaman pembayaran Midtrans). Jawaban berisi token dan redirect_url. */
+    public function snap(array $payload): array
+    {
+        return $this->kirim('/snap/v1/transactions', $payload, (string) config('midtrans.snap_url'));
+    }
+
     /** Meminta tagihan kedaluwarsa. Gagal (sudah kedaluwarsa, sudah dibayar, tidak ada) tidak dianggap masalah. */
     public function expire(string $orderId): void
     {
@@ -32,7 +38,7 @@ class MidtransService
     }
 
     /** @param  array<string, mixed>  $data */
-    private function kirim(string $path, array $data = []): array
+    private function kirim(string $path, array $data = [], ?string $baseUrl = null): array
     {
         $key = config('midtrans.server_key');
 
@@ -43,7 +49,7 @@ class MidtransService
         }
 
         try {
-            $req = Http::baseUrl(rtrim((string) config('midtrans.base_url'), '/'))
+            $req = Http::baseUrl(rtrim((string) ($baseUrl ?? config('midtrans.base_url')), '/'))
                 ->withBasicAuth((string) $key, '')
                 ->acceptJson()
                 ->timeout((int) config('midtrans.timeout'));
