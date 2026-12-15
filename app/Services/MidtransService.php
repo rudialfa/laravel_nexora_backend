@@ -21,6 +21,34 @@ class MidtransService
         return $this->kirim('/v2/charge', $payload);
     }
 
+    /** Menanyakan status transaksi langsung ke Midtrans (jawaban resmi, bukan dari notifikasi). */
+    public function status(string $orderId): array
+    {
+        $key = config('midtrans.server_key');
+
+        if (blank($key)) {
+            throw new MidtransException(self::PESAN_TIDAK_TERSEDIA, 503, 'not_configured');
+        }
+
+        try {
+            $res = Http::baseUrl(rtrim((string) config('midtrans.base_url'), '/'))
+                ->withBasicAuth((string) $key, '')
+                ->acceptJson()
+                ->timeout((int) config('midtrans.timeout'))
+                ->get('/v2/' . rawurlencode($orderId) . '/status');
+        } catch (ConnectionException) {
+            throw new MidtransException(self::PESAN_TIDAK_TERSEDIA, 503, 'unavailable');
+        }
+
+        if ($res->serverError()) {
+            throw new MidtransException(self::PESAN_TIDAK_TERSEDIA, 503, 'unavailable');
+        }
+
+        $body = $res->json();
+
+        return is_array($body) ? $body : [];
+    }
+
     /** Membuat transaksi Snap (halaman pembayaran Midtrans). Jawaban berisi token dan redirect_url. */
     public function snap(array $payload): array
     {

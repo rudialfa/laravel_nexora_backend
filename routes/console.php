@@ -28,3 +28,4 @@ Schedule::command('nexora:daily-summary')->dailyAt('07:00')->timezone($zona)->on
 // Layanan digital (PPOB). Tidak berbuat apa-apa selama PPOB_ENABLED=false.
 Schedule::command('ppob:check-pending')->everyMinute()->withoutOverlapping(5)->onOneServer();
 Schedule::command('ppob:expire-orders')->everyMinute()->withoutOverlapping(5)->onOneServer();
+Schedule::command('ppob:sync-payments')->everyMinute()->withoutOverlapping();

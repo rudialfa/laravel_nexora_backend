@@ -246,7 +246,24 @@ class PaymentService
         }
 
         if (! Payment::isValidSignature($payload, $kunci)) {
-            return $selesai(WebhookLog::STATUS_FAILED, 'Signature tidak valid.', 403, false);
+            // Tanda tangan tidak cocok: untuk pesanan yang kita kenal, jangan percaya isi notifikasi.
+            // Tanyakan status resminya ke Midtrans dengan kunci server, lalu proses jawaban itu.
+            $orderId = (string) $payload['order_id'];
+            $dikenal = str_starts_with($orderId, 'NXP-')
+                ? \App\Models\PpobOrder::query()->where('midtrans_order_id', $orderId)->exists()
+                : Payment::query()->where('midtrans_order_id', $orderId)->exists();
+
+            if (! $dikenal) {
+                return $selesai(WebhookLog::STATUS_FAILED, 'Signature tidak valid.', 403, false);
+            }
+
+            $resmi = $this->ambilStatusResmi($orderId);
+
+            if ($resmi === null) {
+                return $selesai(WebhookLog::STATUS_FAILED, 'Status pembayaran belum dapat dipastikan ke Midtrans.', 503, false);
+            }
+
+            $payload = $resmi;
         }
 
         // Pesanan layanan digital (PPOB) berawalan NXP- dan diproses PpobService.
@@ -279,6 +296,29 @@ class PaymentService
         }
 
         return $selesai($hasil['status'], $hasil['message'], 200, true);
+    }
+
+    /**
+     * Jawaban status resmi dari Midtrans untuk satu pesanan, atau null bila tidak dapat dipastikan.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function ambilStatusResmi(string $orderId): ?array
+    {
+        try {
+            $b = $this->midtrans->status($orderId);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if (($b['order_id'] ?? null) !== $orderId
+            || ! is_string($b['transaction_status'] ?? null)
+            || ! is_string($b['gross_amount'] ?? null)
+            || ! is_string($b['status_code'] ?? null)) {
+            return null;
+        }
+
+        return $b;
     }
 
     /**
