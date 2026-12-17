@@ -14,7 +14,16 @@ const SUB: [SubTab, string][] = [
   ['riwayat', 'Riwayat'],
 ];
 
-const labelJenis: Record<string, string> = { pulsa: 'Pulsa', data: 'Paket data', pln: 'Token PLN', etoll: 'E-toll' };
+const labelJenis: Record<string, string> = {
+  pulsa: 'Pulsa',
+  data: 'Paket data',
+  pln: 'Token PLN',
+  etoll: 'E-toll',
+  game: 'Game, voucher, streaming',
+  voucher: 'Voucher',
+  pgn: 'PGN',
+  emeterai: 'E-Meterai',
+};
 
 type TingkatApi = { min_base: number; flat: number; percent: number; step: number };
 type AturanApi = { fee_percent: number; tiers: TingkatApi[] };

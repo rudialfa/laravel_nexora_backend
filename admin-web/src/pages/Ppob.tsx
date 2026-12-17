@@ -77,7 +77,16 @@ const labelStatus: Record<string, string> = {
 const kelasStatus: Record<string, Kelas> = { success: 'ok', failed: 'bad', expired: 'bad', cancelled: 'bad' };
 const labelRefund: Record<string, string> = { pending: 'Menunggu', completed: 'Selesai', failed: 'Gagal' };
 const kelasRefund: Record<string, Kelas> = { completed: 'ok', failed: 'bad' };
-const labelJenis: Record<string, string> = { pulsa: 'Pulsa', data: 'Paket data', pln: 'Token PLN', etoll: 'E-toll' };
+const labelJenis: Record<string, string> = {
+  pulsa: 'Pulsa',
+  data: 'Paket data',
+  pln: 'Token PLN',
+  etoll: 'E-toll',
+  game: 'Game, voucher, streaming',
+  voucher: 'Voucher',
+  pgn: 'PGN',
+  emeterai: 'E-Meterai',
+};
 
 function Lencana({ kelas, label }: { kelas: Kelas; label: string }) {
   return <span className={'badge ' + kelas}>{label}</span>;
