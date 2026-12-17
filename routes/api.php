@@ -585,6 +585,11 @@ Route::prefix('v1')->group(function () {
 
         Route::post('/orders', [$c, 'store'])->middleware('throttle:10,1,ppob-buat');
         Route::post('/orders/{order}/cancel', [$c, 'cancel'])->whereUuid('order')->middleware('throttle:10,1,ppob-batal');
+
+        $p = \App\Http\Controllers\Api\PpobPascaController::class;
+        Route::get('/pasca/products', [$p, 'products'])->middleware('throttle:120,1,ppob-pasca-katalog');
+        Route::post('/pasca/inquiry', [$p, 'inquiry'])->middleware('throttle:20,1,ppob-pasca-cek');
+        Route::post('/pasca/orders', [$p, 'store'])->middleware('throttle:10,1,ppob-pasca-buat');
     });
 });
 // ---- Admin: layanan digital (PPOB) ----

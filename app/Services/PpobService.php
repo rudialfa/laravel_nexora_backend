@@ -5,12 +5,14 @@ namespace App\Services;
 use App\Exceptions\MidtransException;
 use App\Jobs\ProcessPpobOrder;
 use App\Models\Payment;
+use App\Models\PpobInquiry;
 use App\Models\PpobOrder;
 use App\Models\PpobProduct;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\WebhookLog;
 use App\Services\Iak\CheckStatusService;
+use App\Services\Iak\PostpaidService;
 use App\Services\Iak\TopUpService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -206,6 +208,105 @@ class PpobService
         return $order->fresh();
     }
 
+    /**
+     * Pesanan tagihan (pascabayar) dari hasil cek tagihan yang masih berlaku.
+     * Nominal ikut hasil cek yang tersimpan di server, bukan input pengguna.
+     *
+     * @param  array<string, mixed>  $d  method, bank
+     *
+     * @throws ValidationException
+     * @throws MidtransException
+     */
+    public function createPascaOrder(User $user, PpobInquiry $cek, array $d): PpobOrder
+    {
+        $this->ensureEnabled();
+
+        if ((int) $cek->user_id !== (int) $user->id || $cek->used_at !== null || $cek->expires_at === null || $cek->expires_at->isPast()) {
+            $this->reject('inquiry', 'Tagihan sudah kedaluwarsa. Cek tagihan sekali lagi.');
+        }
+
+        $harga = (int) $cek->total;
+        $modal = (int) $cek->cost;
+
+        if ($harga <= $modal) {
+            $this->reject('inquiry', 'Harga tagihan sedang tidak valid. Coba lagi nanti.');
+        }
+
+        $menunggu = PpobOrder::query()
+            ->where('user_id', $user->id)
+            ->where('status', PpobOrder::STATUS_PENDING_PAYMENT)
+            ->where('payment_expires_at', '>', now())
+            ->count();
+
+        if ($menunggu >= (int) config('ppob_orders.max_pending', 5)) {
+            $this->reject('order', 'Masih ada beberapa pesanan yang belum dibayar. Selesaikan atau batalkan dulu.');
+        }
+
+        $biaya = max(0, (int) config('ppob_orders.service_fee', 0));
+        $total = $harga + $biaya;
+        $nomor = 'NXP-' . now()->format('ymdHis') . '-' . Str::upper(Str::random(5));
+        $menit = max(1, (int) config('ppob.pasca.payment_expiry_minutes', 10));
+
+        $item = [['id' => Str::limit((string) $cek->product_code, 50, ''), 'price' => $harga, 'quantity' => 1, 'name' => Str::limit((string) $cek->product_name, 50, '')]];
+
+        if ($biaya > 0) {
+            $item[] = ['id' => 'SERVICE_FEE', 'price' => $biaya, 'quantity' => 1, 'name' => 'Biaya layanan'];
+        }
+
+        // Satu hasil cek tagihan hanya boleh menjadi satu pesanan.
+        $klaim = PpobInquiry::query()->whereKey($cek->id)->whereNull('used_at')->update(['used_at' => now()]);
+
+        if ($klaim !== 1) {
+            $this->reject('inquiry', 'Tagihan ini sudah dipakai untuk pesanan lain. Cek tagihan sekali lagi.');
+        }
+
+        try {
+            $bayar = config('ppob_orders.payment_mode') === 'core'
+                ? $this->bayarCore($user, $d, $nomor, $total, $item, $menit)
+                : $this->bayarSnap($user, $nomor, $total, $item, $menit);
+        } catch (Throwable $e) {
+            PpobInquiry::query()->whereKey($cek->id)->update(['used_at' => null]);
+
+            throw $e;
+        }
+
+        try {
+            $order = new PpobOrder;
+            $order->forceFill([
+                'number'                  => $nomor,
+                'ref_id'                  => (string) $cek->ref_id,
+                'user_id'                 => $user->id,
+                'product_code'            => (string) $cek->product_code,
+                'product_name'            => Str::limit((string) $cek->product_name, 200, ''),
+                'type'                    => 'pasca',
+                'brand'                   => (string) $cek->category,
+                'customer_id'             => (string) $cek->customer_id,
+                'base_price'              => $modal,
+                'price'                   => $harga,
+                'service_fee'             => $biaya,
+                'gross_amount'            => $total,
+                'status'                  => PpobOrder::STATUS_PENDING_PAYMENT,
+                'payment_status'          => Payment::STATUS_PENDING,
+                'midtrans_order_id'       => $nomor,
+                'midtrans_transaction_id' => $bayar['transaction_id'],
+                'payment_type'            => $bayar['payment_type'],
+                'bank'                    => $bayar['bank'],
+                'va_number'               => $bayar['va_number'],
+                'payment_details'         => $bayar['details'],
+                'payment_expires_at'      => now()->addMinutes($menit),
+                'iak_tr_id'               => $cek->tr_id,
+                'bill_detail'             => $cek->detail,
+            ])->save();
+        } catch (Throwable $e) {
+            $this->midtrans->expire($nomor);
+            PpobInquiry::query()->whereKey($cek->id)->update(['used_at' => null]);
+
+            throw $e;
+        }
+
+        return $order->fresh();
+    }
+
     /** @return array{items: array<int, array<string, mixed>>, meta: array<string, int>} */
     public function listForUser(User $user, array $f): array
     {
@@ -265,6 +366,7 @@ class PpobService
             'message'        => $this->pesanStatus($o),
             'product'        => ['name' => $o->product_name, 'type' => $o->type, 'brand' => $o->brand],
             'customer_id'    => $o->customer_id,
+            'bill'           => $o->bill_detail,
             'price'          => (int) $o->price,
             'service_fee'    => (int) $o->service_fee,
             'gross_amount'   => (int) $o->gross_amount,
@@ -539,7 +641,9 @@ class PpobService
         }
 
         try {
-            $res = app(TopUpService::class)->topUp((string) $o->customer_id, (string) $o->product_code, (string) $o->ref_id);
+            $res = $o->type === 'pasca'
+                ? app(PostpaidService::class)->pay((string) $o->iak_tr_id)
+                : app(TopUpService::class)->topUp((string) $o->customer_id, (string) $o->product_code, (string) $o->ref_id);
         } catch (Throwable $e) {
             // Jangan dianggap gagal: IAK mungkin sudah menerima. Status ditentukan lewat cek status.
             report($e);
@@ -567,7 +671,7 @@ class PpobService
             }
 
             $data   = is_array($response['data'] ?? null) ? $response['data'] : $response;
-            $status = $this->normalizeIakStatus($data);
+            $status = $o->type === 'pasca' ? $this->normalizePascaStatus($data) : $this->normalizeIakStatus($data);
             $dasar  = ['iak_response' => $this->bersihkan($response), 'last_checked_at' => now()];
 
             if ($status === 'success') {
@@ -629,7 +733,9 @@ class PpobService
             $diperiksa++;
 
             try {
-                $res   = app(CheckStatusService::class)->check((string) $o->ref_id);
+                $res   = $o->type === 'pasca'
+                    ? app(PostpaidService::class)->checkStatus((string) $o->ref_id)
+                    : app(CheckStatusService::class)->check((string) $o->ref_id);
                 $hasil = $this->applyIak($o->id, (array) $res);
 
                 if ($hasil->status !== PpobOrder::STATUS_PROCESSING) {
@@ -725,9 +831,27 @@ class PpobService
         return 'pending';
     }
 
+    /** IAK pascabayar: response_code 00 = sukses, 39 atau kosong = masih diproses, kode lain = gagal. */
+    private function normalizePascaStatus(array $data): string
+    {
+        $rc    = trim((string) ($data['response_code'] ?? $data['rc'] ?? ''));
+        $pesan = strtolower(trim((string) ($data['message'] ?? '')));
+
+        if ($rc === '00') {
+            // Jawaban "inquiry" berarti pembayaran belum tercatat di IAK.
+            return str_contains($pesan, 'inquiry') ? 'pending' : 'success';
+        }
+
+        if ($rc === '' || $rc === '39' || str_contains($pesan, 'pending') || str_contains($pesan, 'process')) {
+            return 'pending';
+        }
+
+        return 'failed';
+    }
+
     private function extractSn(array $data): ?string
     {
-        $sn = $data['sn'] ?? null;
+        $sn = $data['sn'] ?? $data['noref'] ?? null;
 
         return ($sn === null || $sn === '') ? null : (string) $sn;
     }

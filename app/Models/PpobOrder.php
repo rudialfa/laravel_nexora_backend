@@ -36,6 +36,7 @@ class PpobOrder extends Model
             'refund_amount'      => 'integer',
             'payment_details'    => 'array',
             'iak_response'       => 'array',
+            'bill_detail'        => 'array',
             'payment_expires_at' => 'datetime',
             'paid_at'            => 'datetime',
             'topup_attempted_at' => 'datetime',
