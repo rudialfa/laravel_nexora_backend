@@ -605,3 +605,20 @@ Route::prefix('v1/admin/ppob')->middleware(['auth:sanctum', 'active', 'role:admi
         Route::patch('/products/{uuid}', [$c, 'updateProduct'])->whereUuid('uuid');
     });
 });
+// ---- Admin: pengaturan harga jual layanan digital (massal, Excel, riwayat) ----
+Route::prefix('v1/admin/ppob/harga')->middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->group(function () {
+    $c = \App\Http\Controllers\Api\AdminPpobPriceController::class;
+
+    Route::middleware('throttle:60,1,admin-ppob-baca')->group(function () use ($c) {
+        Route::get('/aturan', [$c, 'aturan']);
+        Route::get('/riwayat', [$c, 'riwayat']);
+    });
+
+    Route::middleware('throttle:30,1,admin-ppob-tulis')->group(function () use ($c) {
+        Route::post('/pratinjau', [$c, 'pratinjau']);
+        Route::post('/terapkan', [$c, 'terapkan']);
+        Route::post('/excel/pratinjau', [$c, 'excelPratinjau']);
+        Route::post('/excel/terapkan', [$c, 'excelTerapkan']);
+        Route::post('/riwayat/{batch}/kembalikan', [$c, 'kembalikan'])->whereUuid('batch');
+    });
+});
