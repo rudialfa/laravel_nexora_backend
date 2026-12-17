@@ -58,6 +58,8 @@ class ProductSyncService
                     'base_price' => $base,
                     'status' => $status,
                     'raw_response' => $item,
+                    'category' => strtolower(trim((string) ($item['product_category'] ?? ''))) ?: null,
+                    'icon_url' => (strlen((string) ($item['icon_url'] ?? '')) > 4) ? substr((string) $item['icon_url'], 0, 500) : null,
                     'synced_at' => now(),
                 ]);
                 $updated++;
@@ -72,6 +74,8 @@ class ProductSyncService
                     'price' => null,
                     'status' => $status,
                     'raw_response' => $item,
+                    'category' => strtolower(trim((string) ($item['product_category'] ?? ''))) ?: null,
+                    'icon_url' => (strlen((string) ($item['icon_url'] ?? '')) > 4) ? substr((string) $item['icon_url'], 0, 500) : null,
                     'synced_at' => now(),
                 ]);
                 $created++;

@@ -23,6 +23,7 @@ class PpobController extends Controller
         $f = $request->validate([
             'type'     => ['nullable', Rule::in((array) config('ppob.enabled_types', []))],
             'brand'    => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'string', 'max:30'],
             'q'        => ['nullable', 'string', 'max:100'],
             'per_page' => ['nullable', 'integer', 'between:1,100'],
             'page'     => ['nullable', 'integer', 'min:1'],
@@ -38,9 +39,12 @@ class PpobController extends Controller
     {
         $this->ppob->ensureEnabled();
 
-        $f = $request->validate(['type' => ['nullable', Rule::in((array) config('ppob.enabled_types', []))]]);
+        $f = $request->validate([
+            'type'     => ['nullable', Rule::in((array) config('ppob.enabled_types', []))],
+            'category' => ['nullable', 'string', 'max:30'],
+        ]);
 
-        return ApiResponse::success($this->ppob->brands($f['type'] ?? null), 'Daftar merek berhasil diambil.');
+        return ApiResponse::success($this->ppob->brands($f['type'] ?? null, $f['category'] ?? null), 'Daftar merek berhasil diambil.');
     }
 
     /** POST /api/v1/ppob/orders */

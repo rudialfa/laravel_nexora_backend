@@ -61,6 +61,10 @@ class PpobService
             $q->where('brand', $f['brand']);
         }
 
+        if (filled($f['category'] ?? null)) {
+            $q->where('category', $f['category']);
+        }
+
         if (filled($f['q'] ?? null)) {
             $like = '%' . addcslashes(trim((string) $f['q']), '%_\\') . '%';
             $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('brand', 'like', $like));
@@ -77,13 +81,23 @@ class PpobService
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function brands(?string $type): array
+    public function brands(?string $type, ?string $category = null): array
     {
         return PpobProduct::query()->sellable()
             ->whereIn('type', $this->jenisAktif())
             ->when(filled($type), fn ($q) => $q->where('type', $type))
-            ->select('type', 'brand')->distinct()->orderBy('type')->orderBy('brand')->get()
-            ->map(fn ($r) => ['type' => $r->type, 'brand' => $r->brand])->values()->all();
+            ->when(filled($category), fn ($q) => $q->where('category', $category))
+            ->selectRaw('type, brand, category, MAX(icon_url) as icon_url, COUNT(*) as total, MIN(price) as harga_terendah')
+            ->groupBy('type', 'brand', 'category')
+            ->orderBy('type')->orderBy('brand')->get()
+            ->map(fn ($r) => [
+                'type'      => $r->type,
+                'brand'     => $r->brand,
+                'category'  => $r->category,
+                'icon'      => $r->icon_url,
+                'total'     => (int) $r->total,
+                'min_price' => (int) $r->harga_terendah,
+            ])->values()->all();
     }
 
     /** @return array<string, mixed> */
@@ -96,6 +110,8 @@ class PpobService
             'name'        => $p->name,
             'description' => $p->description,
             'price'       => (int) $p->price,
+            'category'    => $p->category,
+            'icon'        => $p->icon_url,
         ];
     }
 
@@ -741,6 +757,17 @@ class PpobService
 
     private function normalizeCustomerId(PpobProduct $p, string $mentah): string
     {
+        // Game, voucher, streaming, PGN, dan e-meterai: ID akun, email, atau nomor, apa adanya (tanpa membuang titik atau strip).
+        if (in_array($p->type, ['game', 'voucher', 'pgn', 'emeterai'], true)) {
+            $akun = preg_replace('/\s+/', '', trim($mentah));
+
+            if ($akun === '' || preg_match('/^[A-Za-z0-9|._@:+\-]{3,50}$/', $akun) !== 1) {
+                $this->reject('customer_id', 'ID akun atau nomor tujuan tidak valid.');
+            }
+
+            return $akun;
+        }
+
         $v = preg_replace('/[\s\-.]/', '', trim($mentah));
 
         if ($v === '') {
