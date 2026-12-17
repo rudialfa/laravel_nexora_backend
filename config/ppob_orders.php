@@ -11,4 +11,11 @@ return [
 
     // Batas pesanan yang belum dibayar per pengguna.
     'max_pending' => 5,
+
+    // Cara bayar: 'snap' = halaman Snap Midtrans; 'core' = QRIS dan virtual account tampil di aplikasi (Core API).
+    'payment_mode' => (string) env('PPOB_PAYMENT_MODE', 'snap'),
+
+    // Kanal yang ditawarkan pada mode core.
+    'core_qris'  => true,
+    'core_banks' => ['bni', 'bri', 'permata', 'mandiri'],
 ];

@@ -11,7 +11,7 @@ return [
     'timeout'       => 15,
 
     // Bank virtual account yang ditawarkan.
-    'banks' => ['bca', 'bni', 'bri', 'permata'],
+    'banks' => array_values(array_filter(array_map('trim', explode(',', (string) env('MIDTRANS_BANKS', 'bca,bni,bri,permata'))))),
 
     // QRIS: penyedia QR dan batas waktu bayarnya (menit). Tidak melebihi batas bayar checkout.
     'qris_acquirer'       => 'gopay',

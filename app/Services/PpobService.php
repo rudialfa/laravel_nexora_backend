@@ -150,20 +150,10 @@ class PpobService
             $item[] = ['id' => 'SERVICE_FEE', 'price' => $biaya, 'quantity' => 1, 'name' => 'Biaya layanan'];
         }
 
-        // Pembayaran lewat halaman Snap Midtrans: pembeli memilih metode di sana.
-        $res = $this->midtrans->snap([
-            'transaction_details' => ['order_id' => $nomor, 'gross_amount' => $total],
-            'item_details'        => $item,
-            'customer_details'    => ['first_name' => Str::limit((string) $user->name, 100, ''), 'email' => $user->email],
-            'expiry'              => ['start_time' => now()->format('Y-m-d H:i:s O'), 'unit' => 'minutes', 'duration' => $menit],
-        ]);
-
-        $token = $res['token'] ?? null;
-        $url   = $res['redirect_url'] ?? null;
-
-        if (blank($token) || blank($url)) {
-            throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
-        }
+        // Pembayaran: Core API (QRIS atau virtual account tampil di aplikasi) atau halaman Snap Midtrans.
+        $bayar = config('ppob_orders.payment_mode') === 'core'
+            ? $this->bayarCore($user, $d, $nomor, $total, $item, $menit)
+            : $this->bayarSnap($user, $nomor, $total, $item, $menit);
 
         try {
             $order = new PpobOrder;
@@ -184,11 +174,11 @@ class PpobService
                 'status'                  => PpobOrder::STATUS_PENDING_PAYMENT,
                 'payment_status'          => Payment::STATUS_PENDING,
                 'midtrans_order_id'       => $nomor,
-                'midtrans_transaction_id' => null,
-                'payment_type'            => 'snap',
-                'bank'                    => null,
-                'va_number'               => null,
-                'payment_details'         => ['snap_token' => $token, 'redirect_url' => $url],
+                'midtrans_transaction_id' => $bayar['transaction_id'],
+                'payment_type'            => $bayar['payment_type'],
+                'bank'                    => $bayar['bank'],
+                'va_number'               => $bayar['va_number'],
+                'payment_details'         => $bayar['details'],
                 'payment_expires_at'      => now()->addMinutes($menit),
             ])->save();
         } catch (Throwable $e) {
@@ -268,6 +258,7 @@ class PpobService
                 'va_number'          => $o->va_number,
                 'qr_string'          => $d['qr_string'] ?? null,
                 'qr_url'             => $d['qr_url'] ?? null,
+                'biller_code'        => $d['biller_code'] ?? null,
                 'redirect_url'        => $menunggu ? ($d['redirect_url'] ?? null) : null,
                 'expires_at'         => $o->payment_expires_at?->toIso8601String(),
                 'expires_in_seconds' => $menunggu ? max(0, (int) floor(now()->diffInSeconds($o->payment_expires_at, false))) : 0,
@@ -293,6 +284,131 @@ class PpobService
             PpobOrder::STATUS_EXPIRED => 'Batas waktu pembayaran habis.',
             default => 'Pesanan dibatalkan.',
         };
+    }
+    // ------------------------------------------------------- CARA PEMBAYARAN
+
+    /**
+     * Halaman Snap Midtrans: pembeli memilih metode di sana.
+     *
+     * @param  array<int, array<string, mixed>>  $item
+     * @return array<string, mixed>
+     */
+    private function bayarSnap(User $user, string $nomor, int $total, array $item, int $menit): array
+    {
+        $res = $this->midtrans->snap([
+            'transaction_details' => ['order_id' => $nomor, 'gross_amount' => $total],
+            'item_details'        => $item,
+            'customer_details'    => ['first_name' => Str::limit((string) $user->name, 100, ''), 'email' => $user->email],
+            'expiry'              => ['start_time' => now()->format('Y-m-d H:i:s O'), 'unit' => 'minutes', 'duration' => $menit],
+        ]);
+
+        $token = $res['token'] ?? null;
+        $url   = $res['redirect_url'] ?? null;
+
+        if (blank($token) || blank($url)) {
+            throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
+        }
+
+        return [
+            'payment_type'   => 'snap',
+            'bank'           => null,
+            'va_number'      => null,
+            'transaction_id' => null,
+            'details'        => ['snap_token' => $token, 'redirect_url' => $url],
+        ];
+    }
+
+    /**
+     * Core API: QRIS atau virtual account dibuat langsung dan ditampilkan di aplikasi.
+     * method = qris atau bank_transfer; bank (untuk bank_transfer) = bni, bri, permata, mandiri.
+     *
+     * @param  array<string, mixed>  $d
+     * @param  array<int, array<string, mixed>>  $item
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     * @throws MidtransException
+     */
+    private function bayarCore(User $user, array $d, string $nomor, int $total, array $item, int $menit): array
+    {
+        $metode = strtolower(trim((string) ($d['method'] ?? '')));
+        $bank   = strtolower(trim((string) ($d['bank'] ?? '')));
+
+        if ($metode === 'qris' && (bool) config('ppob_orders.core_qris', true)) {
+            $bank = '';
+        } elseif (! ($metode === 'bank_transfer' && in_array($bank, (array) config('ppob_orders.core_banks', []), true))) {
+            $this->reject('method', 'Pilih metode pembayaran yang tersedia.');
+        }
+
+        $jenis = $metode === 'qris' ? 'qris' : ($bank === 'mandiri' ? 'echannel' : 'bank_transfer');
+
+        $payload = [
+            'payment_type'        => $jenis,
+            'transaction_details' => ['order_id' => $nomor, 'gross_amount' => $total],
+            'item_details'        => $item,
+            'customer_details'    => ['first_name' => Str::limit((string) $user->name, 100, ''), 'email' => $user->email],
+            'custom_expiry'       => ['order_time' => now()->format('Y-m-d H:i:s O'), 'expiry_duration' => $menit, 'unit' => 'minute'],
+        ];
+
+        if ($jenis === 'qris') {
+            $payload['qris'] = ['acquirer' => (string) config('midtrans.qris_acquirer', 'gopay')];
+        } elseif ($jenis === 'echannel') {
+            $payload['echannel'] = ['bill_info1' => 'Pembayaran', 'bill_info2' => 'Layanan digital'];
+        } else {
+            $payload['bank_transfer'] = ['bank' => $bank];
+        }
+
+        $res = $this->midtrans->charge($payload);
+        $trx = $res['transaction_id'] ?? null;
+
+        if ($jenis === 'qris') {
+            $qrUrl    = collect($res['actions'] ?? [])->firstWhere('name', 'generate-qr-code')['url'] ?? null;
+            $qrString = $res['qr_string'] ?? null;
+
+            if (blank($qrUrl) && blank($qrString)) {
+                throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
+            }
+
+            return [
+                'payment_type'   => 'qris',
+                'bank'           => null,
+                'va_number'      => null,
+                'transaction_id' => $trx,
+                'details'        => ['qr_string' => $qrString, 'qr_url' => $qrUrl, 'acquirer' => $res['acquirer'] ?? config('midtrans.qris_acquirer')],
+            ];
+        }
+
+        if ($jenis === 'echannel') {
+            $kunci = $res['bill_key'] ?? null;
+
+            if (blank($kunci)) {
+                throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
+            }
+
+            return [
+                'payment_type'   => 'echannel',
+                'bank'           => 'mandiri',
+                'va_number'      => (string) $kunci,
+                'transaction_id' => $trx,
+                'details'        => ['biller_code' => $res['biller_code'] ?? null, 'expiry_time' => $res['expiry_time'] ?? null],
+            ];
+        }
+
+        $va = $bank === 'permata'
+            ? ($res['permata_va_number'] ?? null)
+            : ($res['va_numbers'][0]['va_number'] ?? null);
+
+        if (blank($va)) {
+            throw new MidtransException('Layanan pembayaran sedang tidak tersedia. Coba lagi beberapa saat.', 503, 'unavailable');
+        }
+
+        return [
+            'payment_type'   => 'bank_transfer',
+            'bank'           => $bank,
+            'va_number'      => (string) $va,
+            'transaction_id' => $trx,
+            'details'        => ['expiry_time' => $res['expiry_time'] ?? null],
+        ];
     }
     // --------------------------------------------------- NOTIFIKASI MIDTRANS
 
