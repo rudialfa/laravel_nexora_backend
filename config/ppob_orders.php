@@ -5,7 +5,7 @@ return [
     'enabled' => (bool) env('PPOB_ENABLED', false),
 
     // Biaya layanan per pesanan (rupiah) untuk menutup biaya payment gateway.
-    'service_fee' => (int) env('PPOB_SERVICE_FEE', 2000),
+    'service_fee' => (int) env('PPOB_SERVICE_FEE', 0),
 
     'payment_expiry_minutes' => (int) env('PPOB_PAYMENT_EXPIRY_MINUTES', 30),
 
@@ -17,5 +17,5 @@ return [
 
     // Kanal yang ditawarkan pada mode core.
     'core_qris'  => true,
-    'core_banks' => ['bni', 'bri', 'permata', 'mandiri'],
+    'core_banks' => array_values(array_filter(array_map('trim', explode(',', (string) env('PPOB_CORE_BANKS', 'bni,bri,permata,mandiri'))))),
 ];
