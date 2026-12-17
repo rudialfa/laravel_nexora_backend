@@ -6,8 +6,9 @@ import { pesanGalat } from '../errors';
 import { bilangan, rupiah, waktu } from '../format';
 import { useDebounced, useFetch, useList } from '../hooks';
 import { ErrorBox, Loading, PageTitle, Stat } from '../ui';
+import PpobHarga from './PpobHarga';
 
-type Tab = 'ringkasan' | 'pesanan' | 'refund' | 'produk';
+type Tab = 'ringkasan' | 'pesanan' | 'refund' | 'produk' | 'harga';
 type Kelas = 'ok' | 'bad' | 'warn';
 
 type RingkasanData = {
@@ -607,6 +608,7 @@ const TAB: [Tab, string][] = [
   ['pesanan', 'Pesanan'],
   ['refund', 'Antrean refund'],
   ['produk', 'Produk'],
+  ['harga', 'Harga'],
 ];
 
 export default function Ppob() {
@@ -619,6 +621,7 @@ export default function Ppob() {
       {tab === 'pesanan' && <DaftarPesanan mode="semua" />}
       {tab === 'refund' && <DaftarPesanan mode="refund" />}
       {tab === 'produk' && <DaftarProduk />}
+      {tab === 'harga' && <PpobHarga />}
     </div>
   );
 }
