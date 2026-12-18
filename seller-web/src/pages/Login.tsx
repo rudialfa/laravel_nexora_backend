@@ -37,7 +37,7 @@ export default function Login() {
     <div className="login-wrap">
       <form className="card login-card" onSubmit={kirim}>
         <h1>Nexora Seller</h1>
-        <p className="muted">Masuk dengan akun pemilik toko atau staf toko.</p>
+        <p className="muted">Masuk dengan akun Nexora Anda. Belum punya toko? Setelah masuk, Anda bisa mengajukan buka toko.</p>
         {error && <div className="error-box">{error}</div>}
         <label className="field">
           <span className="field-label">Email</span>

@@ -88,3 +88,15 @@ export const kelasStatusProduk: Record<string, Kelas> = {
   inactive: 'warn',
   suspended: 'bad',
 };
+
+export const labelStatusPengajuan: Record<string, string> = {
+  pending: 'Sedang diperiksa',
+  approved: 'Disetujui',
+  rejected: 'Ditolak',
+};
+
+export const kelasStatusPengajuan: Record<string, Kelas> = {
+  pending: 'warn',
+  approved: 'ok',
+  rejected: 'bad',
+};

@@ -40,6 +40,10 @@ function simpanUser(u: SellerUser | null): void {
 
 const ADA_TOKO = ['seller', 'seller_staff'];
 
+function punyaPeranToko(u: SellerUser | null): boolean {
+  return !!u && u.roles.some((r) => ADA_TOKO.includes(r));
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SellerUser | null>(() => (tokenStore.get() ? bacaUser() : null));
   const [me, setMe] = useState<SellerMe | null>(null);
@@ -56,10 +60,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!tokenStore.get()) return;
     let batal = false;
-    request('GET', '/seller/me')
-      .then((json) => {
-        if (!batal) setMe(json.data as SellerMe);
-      })
+    // Akun tanpa toko: cukup pastikan token masih berlaku (untuk formulir ajukan toko).
+    const cek = punyaPeranToko(bacaUser())
+      ? request('GET', '/seller/me').then((json) => {
+          if (!batal) setMe(json.data as SellerMe);
+        })
+      : request('GET', '/store-applications');
+    cek
+      .then(() => undefined)
       .catch(() => {
         if (!batal) bersihkan();
       })
@@ -102,7 +110,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
 
       if (!roles.some((r) => ADA_TOKO.includes(r))) {
-        return keluar('Akun ini belum memiliki toko. Pendaftaran toko lewat web segera tersedia.', 403);
+        // Belum punya toko: boleh masuk, tetapi hanya untuk mengajukan toko.
+        const tanpaToko: SellerUser = { id: u.id, name: u.name, email: u.email, roles };
+        simpanUser(tanpaToko);
+        setUser(tanpaToko);
+        setMe(null);
+        setReady(true);
+        return;
       }
 
       let ringkas: SellerMe;

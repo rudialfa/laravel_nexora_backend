@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
 import Layout from './Layout';
+import Apply from './pages/Apply';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Orders from './pages/Orders';
@@ -8,6 +9,8 @@ import ProductDetail from './pages/ProductDetail';
 import ProductNew from './pages/ProductNew';
 import Products from './pages/Products';
 import Reports from './pages/Reports';
+import Staff from './pages/Staff';
+import StoreProfile from './pages/StoreProfile';
 import Wallet from './pages/Wallet';
 import { Loading } from './ui';
 
@@ -19,6 +22,18 @@ function Guard() {
   return <Layout />;
 }
 
+/** Akun tanpa toko hanya melihat formulir pengajuan. */
+function TanpaToko() {
+  return (
+    <Routes>
+      <Route element={<Guard />}>
+        <Route path="ajukan" element={<Apply />} />
+        <Route path="*" element={<Navigate to="/ajukan" replace />} />
+      </Route>
+    </Routes>
+  );
+}
+
 function Izin({ izin, children }: { izin: string; children: JSX.Element }) {
   const { can } = useAuth();
   if (!can(izin)) {
@@ -28,7 +43,8 @@ function Izin({ izin, children }: { izin: string; children: JSX.Element }) {
 }
 
 export default function App() {
-  const { user } = useAuth();
+  const { user, me, ready } = useAuth();
+  if (user && ready && !me) return <TanpaToko />;
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <Login />} />
@@ -37,6 +53,8 @@ export default function App() {
         <Route path="pesanan" element={<Izin izin="orders.manage"><Orders /></Izin>} />
         <Route path="produk" element={<Izin izin="products.manage"><Products /></Izin>} />
         <Route path="produk/baru" element={<Izin izin="products.manage"><ProductNew /></Izin>} />
+        <Route path="toko" element={<Izin izin="pemilik"><StoreProfile /></Izin>} />
+        <Route path="staf" element={<Izin izin="pemilik"><Staff /></Izin>} />
         <Route path="saldo" element={<Izin izin="pemilik"><Wallet /></Izin>} />
         <Route path="laporan" element={<Izin izin="reports.view"><Reports /></Izin>} />
         <Route path="produk/:id" element={<Izin izin="products.manage"><ProductDetail /></Izin>} />

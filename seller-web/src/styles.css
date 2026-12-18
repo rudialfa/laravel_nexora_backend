@@ -64,3 +64,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9bd3cd;border-color:v
 .nav{display:flex;overflow-x:auto}.nav-grup{display:flex}.nav-group{display:none}.nav-link{white-space:nowrap}
 .content{padding:12px}.info-row{flex-direction:column;gap:2px}.info-row dt{width:auto}
 }
+.logo-toko{width:96px;height:96px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#e9edf2;display:block}
+.banner-toko{width:100%;max-width:420px;height:120px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#e9edf2;display:block}
+.info-box{background:#e6f4e7;border:1px solid #bfdcc1;color:#1d5a21;padding:10px 14px;border-radius:8px}
