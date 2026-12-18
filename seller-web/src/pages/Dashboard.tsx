@@ -18,7 +18,7 @@ const PERHATIAN: { kunci: string; label: string; ke?: string; izin?: string }[] 
   { kunci: 'orders_to_pack', label: 'pesanan perlu dikemas', ke: '/pesanan?status=processing', izin: 'orders.manage' },
   { kunci: 'orders_to_ship', label: 'pesanan siap dikirim (minta kurir)', ke: '/pesanan?status=packed', izin: 'orders.manage' },
   { kunci: 'orders_in_delivery', label: 'pesanan dalam pengiriman', ke: '/pesanan?status=shipped', izin: 'orders.manage' },
-  { kunci: 'disputes_awaiting_response', label: 'komplain menunggu tanggapan' },
+  { kunci: 'disputes_awaiting_response', label: 'komplain menunggu tanggapan', ke: '/komplain', izin: 'orders.manage' },
   { kunci: 'questions_unanswered', label: 'pertanyaan produk belum dijawab' },
   { kunci: 'reviews_unreplied', label: 'ulasan belum dibalas' },
   { kunci: 'unread_chats', label: 'pesan chat belum dibaca' },

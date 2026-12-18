@@ -100,3 +100,19 @@ export const kelasStatusPengajuan: Record<string, Kelas> = {
   approved: 'ok',
   rejected: 'bad',
 };
+
+export const labelStatusKomplain: Record<string, string> = {
+  open: 'Perlu ditanggapi',
+  under_review: 'Ditinjau admin',
+  approved: 'Disetujui',
+  rejected: 'Ditolak',
+  resolved: 'Selesai',
+};
+
+export const kelasStatusKomplain: Record<string, Kelas> = {
+  open: 'warn',
+  under_review: 'info',
+  approved: 'bad',
+  rejected: 'ok',
+  resolved: 'ok',
+};
