@@ -4,6 +4,7 @@ import { HashRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './auth';
 import { CartProvider } from './cart';
+import { BatasGalat, GulirKeAtas } from './galat';
 import './styles.css';
 
 createRoot(document.getElementById('root') as HTMLElement).render(
@@ -11,7 +12,10 @@ createRoot(document.getElementById('root') as HTMLElement).render(
     <HashRouter>
       <AuthProvider>
         <CartProvider>
-          <App />
+          <BatasGalat>
+            <GulirKeAtas />
+            <App />
+          </BatasGalat>
         </CartProvider>
       </AuthProvider>
     </HashRouter>

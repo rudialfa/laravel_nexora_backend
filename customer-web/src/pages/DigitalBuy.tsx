@@ -43,11 +43,7 @@ export default function DigitalBuy() {
   const daftarMerek = useMemo(() => merek.data ?? [], [merek.data]);
   const aktif = pilihMerek ?? (daftarMerek.length === 1 ? daftarMerek[0].brand : null);
 
-  const katalog = useList<ProdukDigital>(
-    '/ppob/products',
-    aktif === null ? { type: '__none__' } : { type: jenis, brand: aktif ?? undefined, q: kata || undefined },
-    100,
-  );
+  const katalog = useList<ProdukDigital>('/ppob/products', { type: jenis, brand: aktif ?? undefined, q: kata || undefined }, 100);
 
   const ml = adalahMobileLegends(aktif) && jenis === 'game';
   const t = labelTujuan(jenis);
