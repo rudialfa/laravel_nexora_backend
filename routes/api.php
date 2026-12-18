@@ -606,6 +606,7 @@ Route::prefix('v1/admin/ppob')->middleware(['auth:sanctum', 'active', 'role:admi
     Route::middleware('throttle:30,1,admin-ppob-tulis')->group(function () use ($c) {
         Route::post('/orders/{uuid}/recheck', [$c, 'recheck'])->whereUuid('uuid');
         Route::post('/orders/{uuid}/refund/complete', [$c, 'completeRefund'])->whereUuid('uuid');
+        Route::post('/orders/{uuid}/refund/retry', [$c, 'retryRefund'])->whereUuid('uuid');
         Route::post('/orders/{uuid}/refund/fail', [$c, 'failRefund'])->whereUuid('uuid');
         Route::patch('/products/{uuid}', [$c, 'updateProduct'])->whereUuid('uuid');
     });

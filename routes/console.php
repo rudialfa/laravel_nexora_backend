@@ -29,3 +29,8 @@ Schedule::command('nexora:daily-summary')->dailyAt('07:00')->timezone($zona)->on
 Schedule::command('ppob:check-pending')->everyMinute()->withoutOverlapping(5)->onOneServer();
 Schedule::command('ppob:expire-orders')->everyMinute()->withoutOverlapping(5)->onOneServer();
 Schedule::command('ppob:sync-payments')->everyMinute()->withoutOverlapping();
+
+// Pengaman refund dan saldo IAK. Refund otomatis tidak berbuat apa-apa selama PPOB_AUTO_REFUND=false.
+Schedule::command('ppob:auto-refund')->everyFiveMinutes()->withoutOverlapping(10)->onOneServer();
+Schedule::command('ppob:alert-refunds')->hourly()->onOneServer();
+Schedule::command('ppob:check-balance')->everyThirtyMinutes()->onOneServer();

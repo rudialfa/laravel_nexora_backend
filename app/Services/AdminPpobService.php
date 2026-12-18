@@ -29,6 +29,7 @@ class AdminPpobService
         return [
             'orders_by_status' => PpobOrder::query()->selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status')->map(fn ($c) => (int) $c)->all(),
             'refund_pending'   => ['count' => (clone $refund)->count(), 'amount' => (int) (clone $refund)->sum('refund_amount')],
+            'iak_balance'      => $this->iakBalance(),
             'stuck_processing' => PpobOrder::query()->where('status', PpobOrder::STATUS_PROCESSING)->where('topup_attempted_at', '<=', now()->subMinutes(15))->count(),
             'success'          => [
                 'count'  => (clone $sukses)->count(),
@@ -173,6 +174,40 @@ class AdminPpobService
         });
 
         return $this->detail($uuid);
+    }
+
+    /** Mencoba refund ulang ke Midtrans untuk satu pesanan. Hasilnya dibaca dari detail pesanan dan pesan retry_message. */
+    public function retryRefund(string $uuid): array
+    {
+        $o = PpobOrder::query()->where('uuid', $uuid)->firstOrFail();
+
+        if (! in_array($o->refund_status, [PpobOrder::REFUND_PENDING, PpobOrder::REFUND_FAILED], true)) {
+            $this->reject('refund', 'Pesanan ini tidak punya pengembalian dana yang menunggu.');
+        }
+
+        \Illuminate\Support\Facades\Artisan::call('ppob:auto-refund', ['--uuid' => $uuid, '--force' => true]);
+        $baris = collect(preg_split('/\R/', trim(\Illuminate\Support\Facades\Artisan::output())))->filter()->last();
+
+        return $this->detail($uuid) + ['retry_message' => (string) $baris];
+    }
+
+    /** Saldo deposit IAK dari pemeriksaan terakhir (ppob:check-balance), atau null bila belum pernah diperiksa. */
+    private function iakBalance(): ?array
+    {
+        $c = \Illuminate\Support\Facades\Cache::get('ppob.iak_balance');
+
+        if (! is_array($c) || ! isset($c['balance'])) {
+            return null;
+        }
+
+        $batas = (int) config('ppob_ops.low_balance', 100000);
+
+        return [
+            'balance'    => (int) $c['balance'],
+            'checked_at' => $c['checked_at'] ?? null,
+            'threshold'  => $batas,
+            'low'        => (int) $c['balance'] < $batas,
+        ];
     }
 
     /** Pengembalian dana gagal diproses. Alasan wajib diisi. */

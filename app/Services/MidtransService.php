@@ -55,6 +55,30 @@ class MidtransService
         return $this->kirim('/snap/v1/transactions', $payload, (string) config('midtrans.snap_url'));
     }
 
+    /** Meminta pengembalian dana. Jawaban Midtrans dikembalikan apa adanya agar status_code dan pesannya bisa dibaca. */
+    public function refund(string $orderId, array $data): array
+    {
+        $key = config('midtrans.server_key');
+
+        if (blank($key)) {
+            throw new MidtransException(self::PESAN_TIDAK_TERSEDIA, 503, 'not_configured');
+        }
+
+        try {
+            $res = Http::baseUrl(rtrim((string) config('midtrans.base_url'), '/'))
+                ->withBasicAuth((string) $key, '')
+                ->acceptJson()
+                ->timeout((int) config('midtrans.timeout'))
+                ->post('/v2/' . rawurlencode($orderId) . '/refund', $data);
+        } catch (ConnectionException) {
+            throw new MidtransException(self::PESAN_TIDAK_TERSEDIA, 503, 'unavailable');
+        }
+
+        $body = $res->json();
+
+        return is_array($body) ? $body : ['status_code' => (string) $res->status(), 'status_message' => 'Jawaban Midtrans tidak terbaca.'];
+    }
+
     /** Meminta tagihan kedaluwarsa. Gagal (sudah kedaluwarsa, sudah dibayar, tidak ada) tidak dianggap masalah. */
     public function expire(string $orderId): void
     {

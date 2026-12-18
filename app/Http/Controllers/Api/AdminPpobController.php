@@ -56,6 +56,11 @@ class AdminPpobController extends Controller
         return ApiResponse::success($this->service->completeRefund($request->user(), $uuid, $d['reference']), 'Pengembalian dana dicatat selesai.');
     }
 
+    public function retryRefund(string $uuid): JsonResponse
+    {
+        return ApiResponse::success($this->service->retryRefund($uuid), 'Refund dicoba ulang.');
+    }
+
     public function failRefund(Request $request, string $uuid): JsonResponse
     {
         $d = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:250']], [

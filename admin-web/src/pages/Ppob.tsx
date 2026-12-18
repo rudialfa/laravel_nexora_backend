@@ -15,6 +15,7 @@ type RingkasanData = {
   orders_by_status: Record<string, number>;
   refund_pending: { count: number; amount: number };
   stuck_processing: number;
+  iak_balance: { balance: number; checked_at: string | null; threshold: number; low: boolean } | null;
   success: { count: number; sales: number; margin: number };
   products: { sellable: number; active_without_price: number; price_not_above_cost: number };
 };
@@ -117,6 +118,13 @@ function Ringkasan({ onRefund }: { onRefund: () => void }) {
               </button>
             </div>
           )}
+          {d.iak_balance?.low && (
+            <div className="error-box">
+              <span>
+                Saldo deposit IAK menipis: {rupiah(d.iak_balance.balance)} (batas {rupiah(d.iak_balance.threshold)}). Segera isi saldo supaya pesanan tidak gagal.
+              </span>
+            </div>
+          )}
           {d.stuck_processing > 0 && (
             <div className="error-box">
               <span>{d.stuck_processing} pesanan macet lebih dari 15 menit di IAK. Cek di tab Pesanan lalu periksa ulang.</span>
@@ -127,6 +135,13 @@ function Ringkasan({ onRefund }: { onRefund: () => void }) {
             <Stat label="Margin penjualan" value={rupiah(d.success.margin)} hint="Harga jual dikurangi modal, belum termasuk biaya layanan" />
             <Stat label="Refund menunggu" value={bilangan(d.refund_pending.count)} hint={rupiah(d.refund_pending.amount)} />
             <Stat label="Pesanan macet" value={bilangan(d.stuck_processing)} hint="Diproses lebih dari 15 menit" />
+            {d.iak_balance && (
+              <Stat
+                label="Saldo deposit IAK"
+                value={rupiah(d.iak_balance.balance)}
+                hint={d.iak_balance.low ? 'Menipis, segera isi saldo' : 'Dicek ' + waktu(d.iak_balance.checked_at)}
+              />
+            )}
             <Stat label="Produk siap dijual" value={bilangan(d.products.sellable)} />
             <Stat label="Aktif tanpa harga" value={bilangan(d.products.active_without_price)} />
             <Stat label="Harga di bawah modal" value={bilangan(d.products.price_not_above_cost)} />
@@ -177,6 +192,19 @@ function DetailPesanan({ id, onClose, onChanged }: { id: string; onClose: () => 
   async function refundGagal(reason: string) {
     await request('POST', '/admin/ppob/orders/' + id + '/refund/fail', { body: { reason } });
     segarkan();
+  }
+
+  async function cobaRefundUlang() {
+    setSibuk(true);
+    setGalat(null);
+    try {
+      await request('POST', '/admin/ppob/orders/' + id + '/refund/retry');
+      segarkan();
+    } catch (e) {
+      setGalat(pesanGalat(e));
+    } finally {
+      setSibuk(false);
+    }
   }
 
   const rf = d?.refund_detail;
@@ -246,6 +274,9 @@ function DetailPesanan({ id, onClose, onChanged }: { id: string; onClose: () => 
                       Tandai gagal
                     </button>
                   )}
+                  <button className="btn" disabled={sibuk} onClick={() => void cobaRefundUlang()}>
+                    {sibuk ? 'Mencoba...' : 'Coba refund ulang'}
+                  </button>
                   <button className="btn primary" onClick={() => setAksi('complete')}>
                     Tandai selesai
                   </button>
