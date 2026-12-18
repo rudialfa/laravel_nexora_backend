@@ -46,6 +46,11 @@ export default function Account() {
         ]}
       />
       <div className="row">
+        <Link className="btn" to="/pesanan">Pesanan saya</Link>
+        <Link className="btn" to="/komplain">Komplain</Link>
+        <Link className="btn" to="/ulasan">Ulasan saya</Link>
+        <Link className="btn" to="/wishlist">Wishlist &amp; toko diikuti</Link>
+        <Link className="btn" to="/chat">Chat</Link>
         <Link className="btn" to="/akun/alamat">Alamat saya</Link>
         {!user.email_verified && (
           <button className="btn" onClick={kirimVerifikasi} disabled={busy}>

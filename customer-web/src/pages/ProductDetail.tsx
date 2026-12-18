@@ -4,101 +4,18 @@ import { useAuth } from '../auth';
 import { useCart } from '../cart';
 import { pesanGalat } from '../errors';
 import { request } from '../api';
-import { bilangan, bintang, rupiah, tanggal } from '../format';
-import { useFetch, useJudul, useList } from '../hooks';
+import { bilangan, rupiah } from '../format';
+import { useFetch, useJudul } from '../hooks';
 import { Gambar, GridProduk } from '../kartu';
-import { ErrorBox, Loading, Pagination } from '../ui';
+import { ErrorBox, Loading } from '../ui';
+import { DaftarTanya, DaftarUlasan } from '../umpan';
+import { TombolChat, TombolWishlist } from '../sosial';
 import type { DetailProduk, Produk, Varian } from '../types';
-
-function teks(x: unknown): string {
-  if (typeof x === 'string') return x;
-  if (x && typeof x === 'object') {
-    const o = x as Record<string, unknown>;
-    for (const k of ['text', 'body', 'answer', 'name']) if (typeof o[k] === 'string') return o[k] as string;
-  }
-  return '';
-}
 
 function opsi(o: unknown): string {
   if (Array.isArray(o)) return o.map(String).join(' / ');
   if (o && typeof o === 'object') return Object.values(o as Record<string, unknown>).map(String).join(' / ');
   return typeof o === 'string' ? o : '';
-}
-
-type Ulasan = {
-  id?: string;
-  rating: number;
-  comment?: string | null;
-  author?: unknown;
-  variant_name?: string | null;
-  images?: unknown[];
-  seller_reply?: unknown;
-  created_at?: string | null;
-};
-
-function DaftarUlasan({ slug }: { slug: string }) {
-  const { items, meta, loading, error, setPage, reload } = useList<Ulasan>('/products/' + encodeURIComponent(slug) + '/reviews', {}, 10);
-  if (error) return <ErrorBox message={error} onRetry={reload} />;
-  if (loading && items.length === 0) return <Loading />;
-  if (items.length === 0) return <div className="muted">Belum ada ulasan.</div>;
-  return (
-    <div className="stack">
-      {items.map((u, i) => {
-        const penulis = teks(u.author) || 'Pembeli';
-        const foto = (u.images ?? []).map((g) => (typeof g === 'string' ? g : teks((g as { url?: unknown }).url))).filter((s) => s !== '');
-        const balasan = teks(u.seller_reply);
-        return (
-          <div key={u.id ?? i} className="ulasan">
-            <div className="row between">
-              <strong>{penulis}</strong>
-              <span className="bintang" aria-label={'Rating ' + u.rating + ' dari 5'}>{bintang(u.rating)}</span>
-            </div>
-            <div className="muted">{[u.variant_name, u.created_at ? tanggal(u.created_at) : ''].filter(Boolean).join(' | ')}</div>
-            {u.comment && <div className="pre">{u.comment}</div>}
-            {foto.length > 0 && (
-              <div className="row">
-                {foto.map((f) => (
-                  <a key={f} href={f} target="_blank" rel="noopener noreferrer">
-                    <img className="thumb-besar" src={f} alt="Foto ulasan" loading="lazy" />
-                  </a>
-                ))}
-              </div>
-            )}
-            {balasan && (
-              <div className="balasan">
-                <strong>Balasan penjual</strong>
-                <div className="pre">{balasan}</div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-      <Pagination meta={meta} onPage={setPage} />
-    </div>
-  );
-}
-
-type Tanya = { id?: string; question?: unknown; body?: unknown; text?: unknown; answer?: unknown; created_at?: string | null };
-
-function DaftarTanya({ slug }: { slug: string }) {
-  const { items, meta, loading, error, setPage, reload } = useList<Tanya>('/products/' + encodeURIComponent(slug) + '/questions', {}, 10);
-  if (error) return <ErrorBox message={error} onRetry={reload} />;
-  if (loading && items.length === 0) return <Loading />;
-  if (items.length === 0) return <div className="muted">Belum ada pertanyaan.</div>;
-  return (
-    <div className="stack">
-      {items.map((t, i) => {
-        const jawab = teks(t.answer);
-        return (
-          <div key={t.id ?? i} className="ulasan">
-            <div><strong>Tanya:</strong> {teks(t.question) || teks(t.body) || teks(t.text)}</div>
-            {jawab ? <div className="balasan"><strong>Jawaban penjual</strong><div className="pre">{jawab}</div></div> : <div className="muted">Belum dijawab.</div>}
-          </div>
-        );
-      })}
-      <Pagination meta={meta} onPage={setPage} />
-    </div>
-  );
 }
 
 function pilihAwal(v: Varian[]): number {
@@ -233,6 +150,7 @@ export default function ProductDetail() {
             <button className="btn primary" disabled={habis || sibuk} onClick={() => void masukKeranjang(true)}>
               Beli sekarang
             </button>
+            <TombolWishlist productId={p.id} />
           </div>
           {p.store && (
             <Link to={'/toko/' + p.store.slug} className="toko-mini">
@@ -244,6 +162,11 @@ export default function ProductDetail() {
                 </div>
               </div>
             </Link>
+          )}
+          {p.store && (
+            <div className="row">
+              <TombolChat slug={p.store.slug} />
+            </div>
           )}
         </div>
       </div>

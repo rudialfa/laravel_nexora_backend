@@ -2,14 +2,17 @@ import { useParams } from 'react-router-dom';
 import { useState } from 'react';
 import { useFetch, useJudul, useList } from '../hooks';
 import { Gambar, GridProduk } from '../kartu';
-import { bilangan, namaHari } from '../format';
+import { bilangan, bintang, namaHari } from '../format';
 import { ErrorBox, Loading, Pagination } from '../ui';
+import { TombolChat, TombolIkuti } from '../sosial';
 import type { Produk, Toko } from '../types';
 
 export default function Store() {
   const { slug = '' } = useParams();
   const { data: t, loading, error } = useFetch<Toko>('/stores/' + encodeURIComponent(slug));
   const [sort, setSort] = useState('');
+  const [tab, setTab] = useState<'produk' | 'ulasan'>('produk');
+  const [pengikut, setPengikut] = useState<number | null>(null);
   const daftar = useList<Produk>('/products', { store: slug, sort: sort || undefined }, 20);
   useJudul(t?.name ?? 'Toko');
 
@@ -28,11 +31,15 @@ export default function Store() {
             <div className="muted">
               {[t.city, t.province].filter(Boolean).join(', ')}
               {t.rating_count > 0 ? ' | \u2605 ' + t.rating_avg.toFixed(1) + ' (' + bilangan(t.rating_count) + ' ulasan)' : ''}
-              {' | ' + bilangan(t.products_count) + ' produk | ' + bilangan(t.followers_count) + ' pengikut'}
+              {' | ' + bilangan(t.products_count) + ' produk | ' + bilangan(pengikut ?? t.followers_count) + ' pengikut'}
             </div>
             <div>
               <span className={'badge ' + (t.is_open ? 'ok' : 'bad')}>{t.is_open ? 'Buka' : 'Tutup'}</span>
               {!t.is_open && t.closed_note && <span className="muted"> {t.closed_note}</span>}
+            </div>
+            <div className="row" style={{ marginTop: 8 }}>
+              <TombolIkuti slug={t.slug} onUbah={setPengikut} />
+              <TombolChat slug={t.slug} label="Chat toko" />
             </div>
           </div>
         </div>
@@ -53,6 +60,20 @@ export default function Store() {
           </details>
         )}
       </div>
+      <div className="tabs">
+        <button className={tab === 'produk' ? 'on' : ''} onClick={() => setTab('produk')}>
+          Produk
+        </button>
+        <button className={tab === 'ulasan' ? 'on' : ''} onClick={() => setTab('ulasan')}>
+          Ulasan toko
+        </button>
+      </div>
+      {tab === 'ulasan' && (
+        <div className="card pad">
+          <StoreReviews slug={slug} />
+        </div>
+      )}
+      {tab === 'produk' && <>
       <div className="row between bagian-judul">
         <h2>Produk toko</h2>
         <select className="auto" value={sort} onChange={(e) => setSort(e.target.value)}>
@@ -69,6 +90,30 @@ export default function Store() {
       {!daftar.loading && !daftar.error && daftar.items.length === 0 && <div className="card pad muted">Toko ini belum punya produk.</div>}
       <GridProduk items={daftar.items} />
       <Pagination meta={daftar.meta} onPage={daftar.setPage} />
+      </>}
+    </div>
+  );
+}
+
+type UlasanToko = { id: string; rating: number; comment: string | null; author: string | null; created_at: string | null };
+
+function StoreReviews({ slug }: { slug: string }) {
+  const { items, meta, loading, error, setPage } = useList<UlasanToko>('/stores/' + encodeURIComponent(slug) + '/reviews', {}, 10);
+  return (
+    <div className="stack">
+      {error && <ErrorBox message={error} />}
+      {loading && items.length === 0 && <Loading />}
+      {!loading && !error && items.length === 0 && <div className="muted">Belum ada ulasan toko.</div>}
+      {items.map((u) => (
+        <div key={u.id} className="ulasan">
+          <div className="row between">
+            <strong>{u.author || 'Pembeli'}</strong>
+            <span className="bintang">{bintang(u.rating)}</span>
+          </div>
+          {u.comment && <div className="pre">{u.comment}</div>}
+        </div>
+      ))}
+      <Pagination meta={meta} onPage={setPage} />
     </div>
   );
 }

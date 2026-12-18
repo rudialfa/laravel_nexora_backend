@@ -104,3 +104,44 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9bd3cd;border-color:v
 .form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
 @media(max-width:760px){.keranjang-tata{grid-template-columns:1fr}.ringkasan{position:static}.item-baris{flex-wrap:wrap}}
+
+/* U3+U5: pesanan, komplain, ulasan, wishlist, chat */
+.pesanan-kartu{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;text-decoration:none;color:inherit}
+.pesanan-kartu:hover{border-color:var(--primary,#0f766e)}
+.riwayat{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line,#e3e6ea);display:flex;flex-direction:column;gap:10px}
+.total-baris{border-top:1px solid var(--line,#e3e6ea);padding-top:8px}
+.info-box{background:#fff7e0;border:1px solid #f0d78a;border-radius:8px;padding:10px 14px}
+.bintang-input{display:flex;gap:2px}
+.bintang-input button{background:none;border:0;font-size:28px;line-height:1;color:#c9ced6;cursor:pointer;padding:0 2px}
+.bintang-input button.on{color:#f5a623}
+.ringkas-ulasan{gap:24px;align-items:center}
+.sebaran{gap:8px;flex-wrap:nowrap}
+.bar-latar{flex:1;height:8px;background:#e8ebef;border-radius:4px;overflow:hidden;min-width:80px}
+.bar-isi{height:100%;background:#f5a623}
+.balasan{background:#f3f6f8;border-radius:8px;padding:8px 12px;margin-top:6px}
+.chat-wrap{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}
+.chat-daftar{margin:0;max-height:70vh;overflow-y:auto}
+.chat-utas{margin:0}
+.chat-baris{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#e3e6ea);padding:10px 14px;cursor:pointer;font:inherit;color:inherit}
+.chat-baris:hover,.chat-baris.aktif{background:#eef6f5}
+.potong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.utas{display:flex;flex-direction:column;height:70vh}
+.utas-kepala{padding:10px 14px;border-bottom:1px solid var(--line,#e3e6ea)}
+.utas-isi{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.gelembung{max-width:75%;padding:8px 12px;border-radius:12px;display:flex;flex-direction:column;gap:4px}
+.gelembung.saya{align-self:flex-end;background:#d8f0ec}
+.gelembung.lawan{align-self:flex-start;background:#eef0f4}
+.foto-chat{max-width:220px;max-height:220px;border-radius:8px;cursor:pointer}
+.utas-kirim{padding:10px 14px;border-top:1px solid var(--line,#e3e6ea);display:flex;flex-direction:column;gap:8px}
+.tombol-kembali{display:none}
+@media(max-width:760px){
+.chat-wrap{grid-template-columns:1fr}
+.sembunyi-kecil{display:none}
+.tombol-kembali{display:inline-block}
+.utas{height:75vh}
+}
+@media print{
+body *{visibility:hidden}
+.cetak,.cetak *{visibility:visible}
+.cetak{position:absolute;left:0;top:0;width:100%}
+}

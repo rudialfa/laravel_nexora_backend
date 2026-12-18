@@ -34,6 +34,8 @@ export default function Layout() {
           <nav className="akun-nav">
             {user ? (
               <>
+                <NavLink to="/pesanan">Pesanan</NavLink>
+                <NavLink to="/chat">Chat</NavLink>
                 <NavLink to="/keranjang">Keranjang{jumlah > 0 ? ' (' + jumlah + ')' : ''}</NavLink>
                 <NavLink to="/akun">{user.name.split(' ')[0]}</NavLink>
               </>

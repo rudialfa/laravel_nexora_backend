@@ -202,3 +202,69 @@ export type Pembayaran = {
   expires_in_seconds: number;
   paid_at: string | null;
 };
+
+export type RingkasPesanan = {
+  id: string;
+  number: string;
+  status: string;
+  store: { id: string | null; name: string | null };
+  items_count: number;
+  first_item: { product_name: string; variant_name: string; image_url: string | null } | null;
+  grand_total: number;
+  created_at: string | null;
+  paid_at: string | null;
+};
+
+export type DetailPesanan = {
+  id: string;
+  checkout_id: string | null;
+  number: string;
+  status: string;
+  store: { id: string | null; name: string | null; slug: string | null };
+  shipping_address: Record<string, string | null>;
+  courier_company: string | null;
+  courier_type: string | null;
+  shipping_etd: string | null;
+  subtotal: number;
+  shipping_cost: number;
+  discount_total: number;
+  grand_total: number;
+  buyer_note: string | null;
+  items: { product_name: string; variant_name: string; image_url: string | null; unit_price: number; quantity: number; subtotal: number }[];
+  timeline: { from_status: string | null; to_status: string; actor_type: string | null; note: string | null; created_at: string | null }[];
+  shipment: { status: string; courier_company: string | null; courier_type: string | null; waybill_id: string | null; tracking_id: string | null } | null;
+  created_at: string | null;
+  paid_at: string | null;
+  delivered_at: string | null;
+  auto_complete_at: string | null;
+  completed_at: string | null;
+  actions: { cancel: boolean; complete: boolean };
+};
+
+export type Pelacakan = {
+  shipment: {
+    status: string;
+    courier_company: string | null;
+    courier_type: string | null;
+    waybill_id: string | null;
+    driver: { name?: string; plate_number?: string; link?: string } | null;
+    history: { status: string; note: string | null; created_at: string | null }[];
+  } | null;
+};
+
+export type Komplain = {
+  id: string;
+  status: string;
+  reason_code: string;
+  description: string;
+  requested_amount: number | null;
+  approved_amount: number | null;
+  order: { id: string | null; number: string | null; status: string | null; grand_total: number };
+  store: { id: string | null; name: string | null };
+  seller_response: { decision: string; text: string; responded_at: string | null } | null;
+  seller_respond_until: string | null;
+  admin_note: string | null;
+  evidences: { url: string; by: string | null; created_at: string | null }[];
+  refunds: { id: string; amount: number; status: string; reason: string | null; created_at: string | null }[];
+  created_at: string | null;
+};

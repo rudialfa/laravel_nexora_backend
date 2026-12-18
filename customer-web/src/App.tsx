@@ -14,6 +14,12 @@ import ProductDetail from './pages/ProductDetail';
 import Register from './pages/Register';
 import Search from './pages/Search';
 import Store from './pages/Store';
+import Orders from './pages/Orders';
+import OrderDetail from './pages/OrderDetail';
+import { DaftarKomplain, DetailKomplain } from './pages/Disputes';
+import MyReviews from './pages/MyReviews';
+import Wishlist from './pages/Wishlist';
+import ChatPage from './pages/ChatPage';
 
 export function WajibMasuk({ children }: { children: ReactNode }) {
   const { user, ready } = useAuth();
@@ -45,6 +51,14 @@ export default function App() {
         <Route path="keranjang" element={<WajibMasuk><Cart /></WajibMasuk>} />
         <Route path="checkout" element={<WajibMasuk><Checkout /></WajibMasuk>} />
         <Route path="bayar/:id" element={<WajibMasuk><Pay /></WajibMasuk>} />
+        <Route path="pesanan" element={<WajibMasuk><Orders /></WajibMasuk>} />
+        <Route path="pesanan/:id" element={<WajibMasuk><OrderDetail /></WajibMasuk>} />
+        <Route path="komplain" element={<WajibMasuk><DaftarKomplain /></WajibMasuk>} />
+        <Route path="komplain/:id" element={<WajibMasuk><DetailKomplain /></WajibMasuk>} />
+        <Route path="ulasan" element={<WajibMasuk><MyReviews /></WajibMasuk>} />
+        <Route path="wishlist" element={<WajibMasuk><Wishlist /></WajibMasuk>} />
+        <Route path="chat" element={<WajibMasuk><ChatPage /></WajibMasuk>} />
+        <Route path="chat/:id" element={<WajibMasuk><ChatPage /></WajibMasuk>} />
         <Route path="*" element={<div className="card pad">Halaman tidak ditemukan.</div>} />
       </Route>
     </Routes>
