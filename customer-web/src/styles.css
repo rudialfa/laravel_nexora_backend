@@ -79,3 +79,28 @@ input:focus,select:focus,textarea:focus{outline:2px solid #9bd3cd;border-color:v
 .balasan{background:#f3f6f9;border-radius:8px;padding:8px 12px;margin-top:4px}
 .thumb-besar{width:72px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 @media(max-width:760px){.cari-tata,.detail{grid-template-columns:1fr}.toko-info{flex-wrap:wrap}}
+
+.info-box{background:#e5f0fb;border:1px solid #bcd7f2;color:#0d4c8f;padding:10px 14px;border-radius:8px;margin-bottom:12px}
+.keranjang-tata{display:grid;grid-template-columns:1fr 320px;gap:16px;align-items:start}
+.ringkasan{display:flex;flex-direction:column;gap:10px;position:sticky;top:120px;margin:0}
+.total-baris{border-top:1px solid var(--line);padding-top:8px;font-size:16px}
+.grup-kop{border-bottom:1px solid var(--line)}
+.item-baris{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+.item-baris:last-child{border-bottom:0}
+.item-img{width:72px;height:72px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.item-aksi{align-items:flex-end;gap:6px}
+.qty-teks{min-width:28px;text-align:center}
+.pilih-alamat{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.pilih-alamat.on{border-color:var(--pri);background:#f1faf9}
+.auto-lebar{width:auto;flex:1;min-width:160px}
+.area-daftar{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:200px;overflow-y:auto}
+.area-daftar .btn{width:100%;text-align:left}
+.va-kotak{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#f3f6f9;padding:14px;border-radius:10px}
+.va-nomor{font-size:24px;font-weight:800;letter-spacing:2px}
+.qris{max-width:260px;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.overlay{position:fixed;inset:0;background:rgba(10,20,30,.45);display:flex;align-items:flex-start;justify-content:center;padding:32px 12px;overflow-y:auto;z-index:50}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:520px}.modal.wide{max-width:760px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modal-body{padding:18px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+@media(max-width:760px){.keranjang-tata{grid-template-columns:1fr}.ringkasan{position:static}.item-baris{flex-wrap:wrap}}

@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../auth';
+import { useCart } from '../cart';
+import { pesanGalat } from '../errors';
 import { request } from '../api';
 import { bilangan, bintang, rupiah, tanggal } from '../format';
 import { useFetch, useJudul, useList } from '../hooks';
@@ -112,6 +115,13 @@ export default function ProductDetail() {
   const [tab, setTab] = useState<'deskripsi' | 'ulasan' | 'tanya'>('deskripsi');
   const [terkait, setTerkait] = useState<Produk[]>([]);
   useJudul(p?.name ?? 'Produk');
+  const { user } = useAuth();
+  const { tambah } = useCart();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const [sibuk, setSibuk] = useState(false);
+  const [info, setInfo] = useState<string | null>(null);
+  const [galat, setGalat] = useState<string | null>(null);
 
   useEffect(() => {
     setGi(0);
@@ -138,6 +148,27 @@ export default function ProductDetail() {
   if (loading) return <Loading />;
   if (error) return <ErrorBox message={error} />;
   if (!p) return null;
+
+  const masukKeranjang = async (langsung: boolean) => {
+    const target = varian[vi];
+    if (!target) return;
+    if (!user) {
+      nav('/masuk', { state: { dari: loc.pathname + loc.search } });
+      return;
+    }
+    setSibuk(true);
+    setInfo(null);
+    setGalat(null);
+    try {
+      await tambah(target.id, qty);
+      if (langsung) nav('/keranjang');
+      else setInfo('Produk ditambahkan ke keranjang.');
+    } catch (e) {
+      setGalat(pesanGalat(e));
+    } finally {
+      setSibuk(false);
+    }
+  };
 
   const varian = p.variants ?? [];
   const v: Varian | undefined = varian[vi];
@@ -193,12 +224,16 @@ export default function ProductDetail() {
             <span className="field-label">Jumlah</span>
             <input className="qty" type="number" min={1} max={maks} value={qty} disabled={habis} onChange={(e) => setQty(Math.max(1, Math.min(maks, Number(e.target.value) || 1)))} />
           </div>
+          {galat && <div className="galat-teks">{galat}</div>}
+          {info && <div className="ok-box">{info} <Link to="/keranjang">Lihat keranjang</Link></div>}
           <div className="row">
-            <button className="btn primary" disabled title="Keranjang dan pembayaran dibuka pada tahap berikutnya">
+            <button className="btn" disabled={habis || sibuk} onClick={() => void masukKeranjang(false)}>
               Tambah ke keranjang
             </button>
+            <button className="btn primary" disabled={habis || sibuk} onClick={() => void masukKeranjang(true)}>
+              Beli sekarang
+            </button>
           </div>
-          <div className="muted">Keranjang dan checkout akan dibuka pada pembaruan berikutnya.</div>
           {p.store && (
             <Link to={'/toko/' + p.store.slug} className="toko-mini">
               <Gambar src={p.store.logo_url} nama={p.store.name} kelas="toko-logo kecil" />

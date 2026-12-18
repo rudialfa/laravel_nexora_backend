@@ -4,6 +4,8 @@ import { request } from '../api';
 import { pesanGalat } from '../errors';
 import { tanggal } from '../format';
 import { useJudul } from '../hooks';
+import { Link } from 'react-router-dom';
+import { LanjutBayar } from '../lanjut';
 import { ErrorBox, Info } from '../ui';
 
 export default function Account() {
@@ -32,6 +34,7 @@ export default function Account() {
   return (
     <div className="card pad stack">
       <h1>Akun saya</h1>
+      <LanjutBayar />
       {err && <ErrorBox message={err} />}
       {pesan && <div className="ok-box">{pesan}</div>}
       <Info
@@ -43,6 +46,7 @@ export default function Account() {
         ]}
       />
       <div className="row">
+        <Link className="btn" to="/akun/alamat">Alamat saya</Link>
         {!user.email_verified && (
           <button className="btn" onClick={kirimVerifikasi} disabled={busy}>
             Kirim ulang email verifikasi

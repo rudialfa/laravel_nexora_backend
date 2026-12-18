@@ -4,6 +4,10 @@ import { useAuth } from './auth';
 import Layout from './Layout';
 import { Loading } from './ui';
 import Account from './pages/Account';
+import Addresses from './pages/Addresses';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import Pay from './pages/Pay';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import ProductDetail from './pages/ProductDetail';
@@ -37,6 +41,10 @@ export default function App() {
             </WajibMasuk>
           }
         />
+        <Route path="akun/alamat" element={<WajibMasuk><Addresses /></WajibMasuk>} />
+        <Route path="keranjang" element={<WajibMasuk><Cart /></WajibMasuk>} />
+        <Route path="checkout" element={<WajibMasuk><Checkout /></WajibMasuk>} />
+        <Route path="bayar/:id" element={<WajibMasuk><Pay /></WajibMasuk>} />
         <Route path="*" element={<div className="card pad">Halaman tidak ditemukan.</div>} />
       </Route>
     </Routes>

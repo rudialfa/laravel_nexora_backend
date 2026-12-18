@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth';
+import { useCart } from './cart';
 import { useFetch } from './hooks';
 import type { Kategori } from './types';
 
 export default function Layout() {
   const { user } = useAuth();
+  const { jumlah } = useCart();
   const nav = useNavigate();
   const [q, setQ] = useState('');
   const { data: kategori } = useFetch<Kategori[]>('/categories');
@@ -31,7 +33,10 @@ export default function Layout() {
           </form>
           <nav className="akun-nav">
             {user ? (
-              <NavLink to="/akun">{user.name.split(' ')[0]}</NavLink>
+              <>
+                <NavLink to="/keranjang">Keranjang{jumlah > 0 ? ' (' + jumlah + ')' : ''}</NavLink>
+                <NavLink to="/akun">{user.name.split(' ')[0]}</NavLink>
+              </>
             ) : (
               <>
                 <NavLink to="/masuk">Masuk</NavLink>
