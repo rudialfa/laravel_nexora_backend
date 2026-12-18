@@ -21,7 +21,7 @@ const PERHATIAN: { kunci: string; label: string; ke?: string; izin?: string }[] 
   { kunci: 'disputes_awaiting_response', label: 'komplain menunggu tanggapan', ke: '/komplain', izin: 'orders.manage' },
   { kunci: 'questions_unanswered', label: 'pertanyaan produk belum dijawab', ke: '/pertanyaan' },
   { kunci: 'reviews_unreplied', label: 'ulasan belum dibalas', ke: '/ulasan?replied=0' },
-  { kunci: 'unread_chats', label: 'pesan chat belum dibaca' },
+  { kunci: 'unread_chats', label: 'pesan chat belum dibaca', ke: '/chat', izin: 'chat.reply' },
   { kunci: 'low_stock_variants', label: 'varian stok menipis', ke: '/produk', izin: 'products.manage' },
   { kunci: 'pending_withdrawals', label: 'penarikan dana menunggu' },
 ];

@@ -7,6 +7,7 @@ export const NAV: NavItem[] = [
   { path: '/pesanan', label: 'Pesanan', group: 'Jualan', izin: 'orders.manage' },
   { path: '/produk', label: 'Produk', group: 'Jualan', izin: 'products.manage' },
   { path: '/komplain', label: 'Komplain', group: 'Jualan', izin: 'orders.manage' },
+  { path: '/chat', label: 'Chat pembeli', group: 'Interaksi', izin: 'chat.reply' },
   { path: '/ulasan', label: 'Ulasan', group: 'Interaksi' },
   { path: '/pertanyaan', label: 'Tanya jawab produk', group: 'Interaksi' },
   { path: '/voucher', label: 'Voucher toko', group: 'Jualan', izin: 'vouchers.manage' },

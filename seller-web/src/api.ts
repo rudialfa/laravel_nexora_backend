@@ -128,3 +128,14 @@ export async function unduh(path: string, query: Query, namaBerkas: string): Pro
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+
+/** Mengambil gambar yang butuh token (foto chat). Hanya jalur di server yang sama yang dipakai. */
+export async function ambilBlob(urlAtauJalur: string): Promise<Blob> {
+  const u = new URL(urlAtauJalur, window.location.origin);
+  const headers: Record<string, string> = {};
+  const t = tokenStore.get();
+  if (t) headers.Authorization = 'Bearer ' + t;
+  const res = await fetch(u.pathname + u.search, { headers });
+  if (!res.ok) throw new ApiError('Gambar tidak dapat dimuat.', res.status);
+  return res.blob();
+}

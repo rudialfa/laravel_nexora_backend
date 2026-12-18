@@ -4,6 +4,7 @@ import Layout from './Layout';
 import Apply from './pages/Apply';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
+import Chat from './pages/Chat';
 import Disputes from './pages/Disputes';
 import Questions from './pages/Questions';
 import Reviews from './pages/Reviews';
@@ -62,6 +63,7 @@ export default function App() {
         <Route path="staf" element={<Izin izin="pemilik"><Staff /></Izin>} />
         <Route path="rekening" element={<Izin izin="pemilik"><BankAccounts /></Izin>} />
         <Route path="komplain" element={<Izin izin="orders.manage"><Disputes /></Izin>} />
+        <Route path="chat" element={<Izin izin="chat.reply"><Chat /></Izin>} />
         <Route path="ulasan" element={<Reviews />} />
         <Route path="pertanyaan" element={<Questions />} />
         <Route path="voucher" element={<Izin izin="vouchers.manage"><Vouchers /></Izin>} />
