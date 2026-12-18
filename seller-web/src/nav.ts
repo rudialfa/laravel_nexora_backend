@@ -6,8 +6,10 @@ export const NAV: NavItem[] = [
   { path: '/', label: 'Ringkasan', group: 'Toko' },
   { path: '/pesanan', label: 'Pesanan', group: 'Jualan', izin: 'orders.manage' },
   { path: '/produk', label: 'Produk', group: 'Jualan', izin: 'products.manage' },
+  { path: '/voucher', label: 'Voucher toko', group: 'Jualan', izin: 'vouchers.manage' },
   { path: '/toko', label: 'Profil toko', group: 'Pengaturan', izin: 'pemilik' },
   { path: '/staf', label: 'Staf toko', group: 'Pengaturan', izin: 'pemilik' },
   { path: '/saldo', label: 'Saldo dan penarikan', group: 'Keuangan', izin: 'pemilik' },
+  { path: '/rekening', label: 'Rekening bank', group: 'Keuangan', izin: 'pemilik' },
   { path: '/laporan', label: 'Laporan penjualan', group: 'Keuangan', izin: 'reports.view' },
 ];

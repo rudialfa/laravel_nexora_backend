@@ -8,9 +8,11 @@ import Orders from './pages/Orders';
 import ProductDetail from './pages/ProductDetail';
 import ProductNew from './pages/ProductNew';
 import Products from './pages/Products';
+import BankAccounts from './pages/BankAccounts';
 import Reports from './pages/Reports';
 import Staff from './pages/Staff';
 import StoreProfile from './pages/StoreProfile';
+import Vouchers from './pages/Vouchers';
 import Wallet from './pages/Wallet';
 import { Loading } from './ui';
 
@@ -55,6 +57,8 @@ export default function App() {
         <Route path="produk/baru" element={<Izin izin="products.manage"><ProductNew /></Izin>} />
         <Route path="toko" element={<Izin izin="pemilik"><StoreProfile /></Izin>} />
         <Route path="staf" element={<Izin izin="pemilik"><Staff /></Izin>} />
+        <Route path="rekening" element={<Izin izin="pemilik"><BankAccounts /></Izin>} />
+        <Route path="voucher" element={<Izin izin="vouchers.manage"><Vouchers /></Izin>} />
         <Route path="saldo" element={<Izin izin="pemilik"><Wallet /></Izin>} />
         <Route path="laporan" element={<Izin izin="reports.view"><Reports /></Izin>} />
         <Route path="produk/:id" element={<Izin izin="products.manage"><ProductDetail /></Izin>} />

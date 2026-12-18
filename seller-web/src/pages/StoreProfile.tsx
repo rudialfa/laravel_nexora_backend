@@ -20,6 +20,8 @@ type Toko = {
   status: string;
   is_open: boolean;
   closed_note: string | null;
+  operating_hours?: { day_of_week: number; is_closed: boolean; open_time: string | null; close_time: string | null }[];
+  couriers?: { code: string; is_active: boolean }[];
 };
 
 const MAKS: Record<string, number> = { logo: 2 * 1024 * 1024, banner: 4 * 1024 * 1024 };
@@ -187,8 +189,150 @@ export default function StoreProfile() {
             {busy ? 'Menyimpan...' : 'Simpan perubahan'}
           </button>
         </div>
-        <p className="muted">Jam operasional, kurir, dan rekening bank menyusul di pembaruan berikutnya.</p>
       </form>
+      <JamBuka awal={t.operating_hours ?? []} aktif={aktif} onSaved={() => setTick((x) => x + 1)} />
+      <Kurir awal={t.couriers ?? []} aktif={aktif} onSaved={() => setTick((x) => x + 1)} />
+    </div>
+  );
+}
+
+const HARI = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+type Jam = { day_of_week: number; is_closed: boolean; open_time: string; close_time: string };
+
+function JamBuka({ awal, aktif, onSaved }: { awal: NonNullable<Toko['operating_hours']>; aktif: boolean; onSaved: () => void }) {
+  const [jam, setJam] = useState<Jam[]>(() =>
+    HARI.map((_, i) => {
+      const a = awal.find((x) => x.day_of_week === i + 1);
+      return { day_of_week: i + 1, is_closed: a ? a.is_closed : false, open_time: a?.open_time ?? '08:00', close_time: a?.close_time ?? '17:00' };
+    }),
+  );
+  const [busy, setBusy] = useState(false);
+  const [galat, setGalat] = useState<string[]>([]);
+  const [info, setInfo] = useState<string | null>(null);
+  const ubah = (i: number, p: Partial<Jam>) => setJam((x) => x.map((j, k) => (k === i ? { ...j, ...p } : j)));
+
+  async function simpan() {
+    setBusy(true);
+    setGalat([]);
+    setInfo(null);
+    try {
+      await request('PUT', '/seller/store/operating-hours', {
+        body: {
+          hours: jam.map((j) => ({
+            day_of_week: j.day_of_week,
+            is_closed: j.is_closed,
+            open_time: j.is_closed ? null : j.open_time,
+            close_time: j.is_closed ? null : j.close_time,
+          })),
+        },
+      });
+      setInfo('Jam operasional disimpan.');
+      onSaved();
+    } catch (err) {
+      setGalat(daftarGalat(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card pad stack">
+      <h2>Jam operasional</h2>
+      {jam.map((j, i) => (
+        <div key={j.day_of_week} className="row">
+          <span style={{ width: 70 }}>{HARI[i]}</span>
+          <label className="check">
+            <input type="checkbox" checked={!j.is_closed} onChange={(e) => ubah(i, { is_closed: !e.target.checked })} /> Buka
+          </label>
+          {!j.is_closed && (
+            <>
+              <input type="time" style={{ width: 130 }} value={j.open_time} onChange={(e) => ubah(i, { open_time: e.target.value })} />
+              <span>sampai</span>
+              <input type="time" style={{ width: 130 }} value={j.close_time} onChange={(e) => ubah(i, { close_time: e.target.value })} />
+            </>
+          )}
+        </div>
+      ))}
+      <ErrorList items={galat} />
+      {info && <div className="info-box">{info}</div>}
+      <div className="actions">
+        <button className="btn primary" disabled={busy || !aktif} onClick={() => void simpan()}>
+          {busy ? 'Menyimpan...' : 'Simpan jam operasional'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const KURIR_UMUM = ['jne', 'jnt', 'sicepat', 'anteraja', 'pos', 'tiki', 'ninja', 'lion', 'idexpress', 'gojek', 'grab'];
+
+function Kurir({ awal, aktif, onSaved }: { awal: NonNullable<Toko['couriers']>; aktif: boolean; onSaved: () => void }) {
+  const [daftar, setDaftar] = useState(awal);
+  const [baru, setBaru] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [galat, setGalat] = useState<string[]>([]);
+  const [info, setInfo] = useState<string | null>(null);
+
+  function tambah() {
+    const kode = baru.trim().toLowerCase();
+    if (kode === '' || daftar.some((k) => k.code === kode)) return;
+    setDaftar((x) => [...x, { code: kode, is_active: true }]);
+    setBaru('');
+  }
+
+  async function simpan() {
+    setBusy(true);
+    setGalat([]);
+    setInfo(null);
+    try {
+      await request('PUT', '/seller/store/couriers', { body: { couriers: daftar.map((k) => ({ code: k.code, is_active: k.is_active })) } });
+      setInfo('Pengaturan kurir disimpan.');
+      onSaved();
+    } catch (err) {
+      setGalat(daftarGalat(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="card pad stack">
+      <h2>Kurir pengiriman</h2>
+      {daftar.length === 0 && <p className="muted">Belum ada kurir. Tambahkan minimal satu agar pembeli bisa memilih pengiriman.</p>}
+      {daftar.map((k) => (
+        <div key={k.code} className="row between">
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={k.is_active}
+              onChange={(e) => setDaftar((x) => x.map((y) => (y.code === k.code ? { ...y, is_active: e.target.checked } : y)))}
+            />
+            <b>{k.code.toUpperCase()}</b>
+          </label>
+          <button className="btn sm danger" onClick={() => setDaftar((x) => x.filter((y) => y.code !== k.code))}>
+            Hapus
+          </button>
+        </div>
+      ))}
+      <div className="row">
+        <input style={{ maxWidth: 220 }} list="kurir-umum" placeholder="Kode kurir, mis. jne" value={baru} onChange={(e) => setBaru(e.target.value)} />
+        <datalist id="kurir-umum">
+          {KURIR_UMUM.map((k) => (
+            <option key={k} value={k} />
+          ))}
+        </datalist>
+        <button className="btn" onClick={tambah}>
+          Tambah kurir
+        </button>
+      </div>
+      <ErrorList items={galat} />
+      {info && <div className="info-box">{info}</div>}
+      <div className="actions">
+        <button className="btn primary" disabled={busy || !aktif} onClick={() => void simpan()}>
+          {busy ? 'Menyimpan...' : 'Simpan kurir'}
+        </button>
+      </div>
     </div>
   );
 }

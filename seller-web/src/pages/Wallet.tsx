@@ -217,7 +217,7 @@ function TarikDialog({ ringkas, onClose, onDone }: { ringkas: Ringkasan; onClose
         {loading && <Loading text="Memuat rekening..." />}
         {error && <ErrorBox message={error} />}
         {!loading && !error && rekening.length === 0 && (
-          <div className="error-box">Belum ada rekening bank. Tambahkan rekening di pengaturan toko (aplikasi Nexora) terlebih dahulu.</div>
+          <div className="error-box">Belum ada rekening bank. Tambahkan rekening di menu Rekening bank terlebih dahulu.</div>
         )}
         {rekening.length > 0 && (
           <Field label="Rekening tujuan">

@@ -16,7 +16,7 @@ const IZIN: [string, string][] = [
 ];
 
 function idStaf(s: Longgar): string {
-  return String(s.id ?? s.uuid ?? '');
+  return String(s.user_id ?? s.id ?? s.uuid ?? '');
 }
 
 function namaStaf(s: Longgar): string {
