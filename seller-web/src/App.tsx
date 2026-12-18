@@ -64,8 +64,8 @@ export default function App() {
         <Route path="rekening" element={<Izin izin="pemilik"><BankAccounts /></Izin>} />
         <Route path="komplain" element={<Izin izin="orders.manage"><Disputes /></Izin>} />
         <Route path="chat" element={<Izin izin="chat.reply"><Chat /></Izin>} />
-        <Route path="ulasan" element={<Reviews />} />
-        <Route path="pertanyaan" element={<Questions />} />
+        <Route path="ulasan" element={<Izin izin="chat.reply"><Reviews /></Izin>} />
+        <Route path="pertanyaan" element={<Izin izin="chat.reply"><Questions /></Izin>} />
         <Route path="voucher" element={<Izin izin="vouchers.manage"><Vouchers /></Izin>} />
         <Route path="saldo" element={<Izin izin="pemilik"><Wallet /></Izin>} />
         <Route path="laporan" element={<Izin izin="reports.view"><Reports /></Izin>} />
