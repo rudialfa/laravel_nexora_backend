@@ -5,6 +5,8 @@ import Apply from './pages/Apply';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Disputes from './pages/Disputes';
+import Questions from './pages/Questions';
+import Reviews from './pages/Reviews';
 import Orders from './pages/Orders';
 import ProductDetail from './pages/ProductDetail';
 import ProductNew from './pages/ProductNew';
@@ -60,6 +62,8 @@ export default function App() {
         <Route path="staf" element={<Izin izin="pemilik"><Staff /></Izin>} />
         <Route path="rekening" element={<Izin izin="pemilik"><BankAccounts /></Izin>} />
         <Route path="komplain" element={<Izin izin="orders.manage"><Disputes /></Izin>} />
+        <Route path="ulasan" element={<Reviews />} />
+        <Route path="pertanyaan" element={<Questions />} />
         <Route path="voucher" element={<Izin izin="vouchers.manage"><Vouchers /></Izin>} />
         <Route path="saldo" element={<Izin izin="pemilik"><Wallet /></Izin>} />
         <Route path="laporan" element={<Izin izin="reports.view"><Reports /></Izin>} />
