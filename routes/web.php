@@ -2,8 +2,16 @@
 
 use Illuminate\Support\Facades\Route;
 
+// Alamat utama menampilkan web pelanggan (hasil build di public/belanja).
 Route::get('/', function () {
-    return view('welcome');
+    $berkas = public_path('belanja/index.html');
+    if (! is_file($berkas)) {
+        return view('welcome');
+    }
+    return response()->file($berkas, [
+        'Content-Type'  => 'text/html; charset=UTF-8',
+        'Cache-Control' => 'no-cache',
+    ]);
 });
 
 // Halaman tujuan tautan email: atur ulang kata sandi dan hasil verifikasi.
