@@ -1,0 +1,57 @@
+import { useState } from 'react';
+import { useAuth } from '../auth';
+import { request } from '../api';
+import { pesanGalat } from '../errors';
+import { tanggal } from '../format';
+import { useJudul } from '../hooks';
+import { ErrorBox, Info } from '../ui';
+
+export default function Account() {
+  useJudul('Akun saya');
+  const { user, logout } = useAuth();
+  const [pesan, setPesan] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  if (!user) return null;
+
+  const kirimVerifikasi = async () => {
+    setBusy(true);
+    setErr(null);
+    setPesan(null);
+    try {
+      const j = await request('POST', '/auth/email/verification-notification');
+      setPesan(j.message ?? 'Email verifikasi dikirim. Periksa kotak masuk Anda.');
+    } catch (x) {
+      setErr(pesanGalat(x));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="card pad stack">
+      <h1>Akun saya</h1>
+      {err && <ErrorBox message={err} />}
+      {pesan && <div className="ok-box">{pesan}</div>}
+      <Info
+        rows={[
+          ['Nama', user.name],
+          ['Email', user.email + (user.email_verified ? ' (terverifikasi)' : ' (belum diverifikasi)')],
+          ['Nomor HP', user.phone],
+          ['Bergabung', tanggal(user.created_at)],
+        ]}
+      />
+      <div className="row">
+        {!user.email_verified && (
+          <button className="btn" onClick={kirimVerifikasi} disabled={busy}>
+            Kirim ulang email verifikasi
+          </button>
+        )}
+        <button className="btn danger" onClick={() => void logout()}>
+          Keluar
+        </button>
+      </div>
+    </div>
+  );
+}
