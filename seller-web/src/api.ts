@@ -97,3 +97,34 @@ export function toPage<T>(json: any): Page<T> {
   if (d && Array.isArray(d.items)) return { items: d.items as T[], meta: d.meta ?? json.meta ?? null };
   return { items: [], meta: null };
 }
+
+/** Mengunduh berkas (misalnya CSV) dengan token, lalu menyimpannya lewat browser. */
+export async function unduh(path: string, query: Query, namaBerkas: string): Promise<void> {
+  const headers: Record<string, string> = {};
+  const t = tokenStore.get();
+  if (t) headers.Authorization = 'Bearer ' + t;
+  let res: Response;
+  try {
+    res = await fetch(buildUrl(path, query), { headers });
+  } catch {
+    throw new ApiError('Tidak dapat terhubung ke server.', 0);
+  }
+  if (!res.ok) {
+    let pesan = 'Gagal mengunduh (' + res.status + ').';
+    try {
+      const j = await res.json();
+      pesan = (j?.errors && Object.values(j.errors as Record<string, string[]>)[0]?.[0]) || j?.message || pesan;
+    } catch {
+      /* abaikan */
+    }
+    throw new ApiError(pesan, res.status);
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = namaBerkas;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}

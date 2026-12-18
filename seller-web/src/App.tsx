@@ -7,6 +7,8 @@ import Orders from './pages/Orders';
 import ProductDetail from './pages/ProductDetail';
 import ProductNew from './pages/ProductNew';
 import Products from './pages/Products';
+import Reports from './pages/Reports';
+import Wallet from './pages/Wallet';
 import { Loading } from './ui';
 
 function Guard() {
@@ -35,6 +37,8 @@ export default function App() {
         <Route path="pesanan" element={<Izin izin="orders.manage"><Orders /></Izin>} />
         <Route path="produk" element={<Izin izin="products.manage"><Products /></Izin>} />
         <Route path="produk/baru" element={<Izin izin="products.manage"><ProductNew /></Izin>} />
+        <Route path="saldo" element={<Izin izin="pemilik"><Wallet /></Izin>} />
+        <Route path="laporan" element={<Izin izin="reports.view"><Reports /></Izin>} />
         <Route path="produk/:id" element={<Izin izin="products.manage"><ProductDetail /></Izin>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,8 +1,11 @@
 export type NavItem = { path: string; label: string; group: string; izin?: string };
 
-/** izin: izin staf yang dibutuhkan. Pemilik toko selalu boleh. */
+/** izin: izin staf yang dibutuhkan. Pemilik toko selalu boleh.
+ *  'pemilik' bukan izin staf, jadi menu itu hanya muncul untuk pemilik toko. */
 export const NAV: NavItem[] = [
   { path: '/', label: 'Ringkasan', group: 'Toko' },
   { path: '/pesanan', label: 'Pesanan', group: 'Jualan', izin: 'orders.manage' },
   { path: '/produk', label: 'Produk', group: 'Jualan', izin: 'products.manage' },
+  { path: '/saldo', label: 'Saldo dan penarikan', group: 'Keuangan', izin: 'pemilik' },
+  { path: '/laporan', label: 'Laporan penjualan', group: 'Keuangan', izin: 'reports.view' },
 ];
