@@ -47,6 +47,7 @@ export default function Account() {
       />
       <div className="row">
         <Link className="btn" to="/pesanan">Pesanan saya</Link>
+        <Link className="btn" to="/digital/pesanan">Transaksi digital</Link>
         <Link className="btn" to="/komplain">Komplain</Link>
         <Link className="btn" to="/ulasan">Ulasan saya</Link>
         <Link className="btn" to="/wishlist">Wishlist &amp; toko diikuti</Link>

@@ -32,6 +32,7 @@ export default function Layout() {
             </button>
           </form>
           <nav className="akun-nav">
+            <NavLink to="/digital">Isi Ulang</NavLink>
             {user ? (
               <>
                 <NavLink to="/pesanan">Pesanan</NavLink>

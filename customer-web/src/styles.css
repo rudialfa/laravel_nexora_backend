@@ -145,3 +145,13 @@ body *{visibility:hidden}
 .cetak,.cetak *{visibility:visible}
 .cetak{position:absolute;left:0;top:0;width:100%}
 }
+
+/* U4: layanan digital (PPOB) */
+.grid-tile{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile-digital{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit}
+.tile-digital:hover{border-color:var(--primary,#0f766e)}
+.tile-ikon{font-size:28px;line-height:1}
+.grid-produk-digital{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pilih-produk{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid var(--line,#e3e6ea);border-radius:8px;padding:10px;cursor:pointer;font:inherit;color:inherit;min-width:0}
+.pilih-produk:hover{border-color:var(--primary,#0f766e)}
+.pilih-produk.on{border-color:var(--primary,#0f766e);background:#eef6f5}

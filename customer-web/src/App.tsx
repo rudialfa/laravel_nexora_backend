@@ -20,6 +20,10 @@ import { DaftarKomplain, DetailKomplain } from './pages/Disputes';
 import MyReviews from './pages/MyReviews';
 import Wishlist from './pages/Wishlist';
 import ChatPage from './pages/ChatPage';
+import Digital from './pages/Digital';
+import DigitalBuy from './pages/DigitalBuy';
+import DigitalBill from './pages/DigitalBill';
+import { DaftarDigital, DetailDigital } from './pages/DigitalOrders';
 
 export function WajibMasuk({ children }: { children: ReactNode }) {
   const { user, ready } = useAuth();
@@ -59,6 +63,11 @@ export default function App() {
         <Route path="wishlist" element={<WajibMasuk><Wishlist /></WajibMasuk>} />
         <Route path="chat" element={<WajibMasuk><ChatPage /></WajibMasuk>} />
         <Route path="chat/:id" element={<WajibMasuk><ChatPage /></WajibMasuk>} />
+        <Route path="digital" element={<WajibMasuk><Digital /></WajibMasuk>} />
+        <Route path="digital/beli/:jenis" element={<WajibMasuk><DigitalBuy /></WajibMasuk>} />
+        <Route path="digital/tagihan" element={<WajibMasuk><DigitalBill /></WajibMasuk>} />
+        <Route path="digital/pesanan" element={<WajibMasuk><DaftarDigital /></WajibMasuk>} />
+        <Route path="digital/pesanan/:id" element={<WajibMasuk><DetailDigital /></WajibMasuk>} />
         <Route path="*" element={<div className="card pad">Halaman tidak ditemukan.</div>} />
       </Route>
     </Routes>
