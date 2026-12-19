@@ -68,7 +68,7 @@ export default function Layout() {
       <footer className="foot">
         <div className="wrap row between">
           <span>Nexora - marketplace dan layanan digital</span>
-          <a href="/seller/">Jual di Nexora</a>
+          <a href="/seller/">Buka toko di Nexora</a>
         </div>
       </footer>
     </div>

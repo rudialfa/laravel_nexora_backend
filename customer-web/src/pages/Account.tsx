@@ -35,6 +35,17 @@ export default function Account() {
     <div className="card pad stack">
       <h1>Akun saya</h1>
       <LanjutBayar />
+      <div className="info-box">
+        {user.roles.includes('seller') || user.roles.includes('seller_staff') ? (
+          <>
+            Anda terdaftar sebagai penjual. <a href="/seller/">Buka dashboard seller</a>
+          </>
+        ) : (
+          <>
+            Ingin berjualan di Nexora? <a href="/seller/">Buka toko Anda</a>. Pengajuan akan diperiksa admin sebelum toko aktif.
+          </>
+        )}
+      </div>
       {err && <ErrorBox message={err} />}
       {pesan && <div className="ok-box">{pesan}</div>}
       <Info
