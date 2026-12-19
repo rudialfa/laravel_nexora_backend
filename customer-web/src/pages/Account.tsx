@@ -42,7 +42,7 @@ export default function Account() {
           </>
         ) : (
           <>
-            Ingin berjualan di Nexora? <a href="/seller/">Buka toko Anda</a>. Pengajuan akan diperiksa admin sebelum toko aktif.
+            Ingin berjualan di Nexora? <Link to="/buka-toko">Buka toko Anda</Link>. Pengajuan akan diperiksa admin sebelum toko aktif.
           </>
         )}
       </div>

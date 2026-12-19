@@ -21,6 +21,7 @@ import MyReviews from './pages/MyReviews';
 import Wishlist from './pages/Wishlist';
 import ChatPage from './pages/ChatPage';
 import Digital from './pages/Digital';
+import OpenStore from './pages/OpenStore';
 import DigitalBuy from './pages/DigitalBuy';
 import DigitalBill from './pages/DigitalBill';
 import { DaftarDigital, DetailDigital } from './pages/DigitalOrders';
@@ -68,6 +69,7 @@ export default function App() {
         <Route path="digital/tagihan" element={<WajibMasuk><DigitalBill /></WajibMasuk>} />
         <Route path="digital/pesanan" element={<WajibMasuk><DaftarDigital /></WajibMasuk>} />
         <Route path="digital/pesanan/:id" element={<WajibMasuk><DetailDigital /></WajibMasuk>} />
+        <Route path="buka-toko" element={<WajibMasuk><OpenStore /></WajibMasuk>} />
         <Route path="*" element={<div className="card pad">Halaman tidak ditemukan.</div>} />
       </Route>
     </Routes>
