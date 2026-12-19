@@ -1,0 +1,1168 @@
+{
+ "kategori": [
+  {
+   "slug": "spearpart",
+   "name": "Sparepart",
+   "sort": 0,
+   "subs": []
+  },
+  {
+   "slug": "elektronik-gadget",
+   "name": "Elektronik & Gadget",
+   "sort": 1,
+   "subs": [
+    {
+     "slug": "smartphone",
+     "name": "Smartphone",
+     "sort": 1
+    },
+    {
+     "slug": "tablet",
+     "name": "Tablet",
+     "sort": 2
+    },
+    {
+     "slug": "laptop-komputer",
+     "name": "Laptop & Komputer",
+     "sort": 3
+    },
+    {
+     "slug": "smartwatch",
+     "name": "Smartwatch",
+     "sort": 4
+    },
+    {
+     "slug": "kamera-fotografi",
+     "name": "Kamera & Fotografi",
+     "sort": 5
+    },
+    {
+     "slug": "headphone-earphone",
+     "name": "Headphone & Earphone",
+     "sort": 6
+    },
+    {
+     "slug": "speaker",
+     "name": "Speaker",
+     "sort": 7
+    },
+    {
+     "slug": "aksesoris-hp",
+     "name": "Aksesoris HP",
+     "sort": 8
+    },
+    {
+     "slug": "aksesoris-komputer",
+     "name": "Aksesoris Komputer",
+     "sort": 9
+    },
+    {
+     "slug": "perangkat-gaming",
+     "name": "Perangkat Gaming",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "fashion-pria",
+   "name": "Fashion Pria",
+   "sort": 2,
+   "subs": [
+    {
+     "slug": "kaos-pria",
+     "name": "Kaos Pria",
+     "sort": 1
+    },
+    {
+     "slug": "kemeja-pria",
+     "name": "Kemeja Pria",
+     "sort": 2
+    },
+    {
+     "slug": "celana-pria",
+     "name": "Celana Pria",
+     "sort": 3
+    },
+    {
+     "slug": "jaket-hoodie",
+     "name": "Jaket & Hoodie",
+     "sort": 4
+    },
+    {
+     "slug": "pakaian-muslim-pria",
+     "name": "Pakaian Muslim Pria",
+     "sort": 5
+    },
+    {
+     "slug": "sepatu-pria",
+     "name": "Sepatu Pria",
+     "sort": 6
+    },
+    {
+     "slug": "sandal-pria",
+     "name": "Sandal Pria",
+     "sort": 7
+    },
+    {
+     "slug": "tas-pria",
+     "name": "Tas Pria",
+     "sort": 8
+    },
+    {
+     "slug": "jam-tangan-pria",
+     "name": "Jam Tangan Pria",
+     "sort": 9
+    },
+    {
+     "slug": "aksesoris-pria",
+     "name": "Aksesoris Pria",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "fashion-wanita",
+   "name": "Fashion Wanita",
+   "sort": 3,
+   "subs": [
+    {
+     "slug": "atasan-wanita",
+     "name": "Atasan Wanita",
+     "sort": 1
+    },
+    {
+     "slug": "dress-gamis",
+     "name": "Dress & Gamis",
+     "sort": 2
+    },
+    {
+     "slug": "celana-wanita",
+     "name": "Celana Wanita",
+     "sort": 3
+    },
+    {
+     "slug": "rok",
+     "name": "Rok",
+     "sort": 4
+    },
+    {
+     "slug": "hijab-kerudung",
+     "name": "Hijab & Kerudung",
+     "sort": 5
+    },
+    {
+     "slug": "pakaian-muslim-wanita",
+     "name": "Pakaian Muslim Wanita",
+     "sort": 6
+    },
+    {
+     "slug": "sepatu-wanita",
+     "name": "Sepatu Wanita",
+     "sort": 7
+    },
+    {
+     "slug": "sandal-wanita",
+     "name": "Sandal Wanita",
+     "sort": 8
+    },
+    {
+     "slug": "tas-wanita",
+     "name": "Tas Wanita",
+     "sort": 9
+    },
+    {
+     "slug": "aksesoris-wanita",
+     "name": "Aksesoris Wanita",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "kecantikan-perawatan",
+   "name": "Kecantikan & Perawatan",
+   "sort": 4,
+   "subs": [
+    {
+     "slug": "skincare",
+     "name": "Skincare",
+     "sort": 1
+    },
+    {
+     "slug": "makeup",
+     "name": "Makeup",
+     "sort": 2
+    },
+    {
+     "slug": "parfum",
+     "name": "Parfum",
+     "sort": 3
+    },
+    {
+     "slug": "perawatan-rambut",
+     "name": "Perawatan Rambut",
+     "sort": 4
+    },
+    {
+     "slug": "perawatan-tubuh",
+     "name": "Perawatan Tubuh",
+     "sort": 5
+    },
+    {
+     "slug": "perawatan-wajah",
+     "name": "Perawatan Wajah",
+     "sort": 6
+    },
+    {
+     "slug": "perawatan-kuku",
+     "name": "Perawatan Kuku",
+     "sort": 7
+    },
+    {
+     "slug": "alat-kecantikan",
+     "name": "Alat Kecantikan",
+     "sort": 8
+    },
+    {
+     "slug": "produk-grooming",
+     "name": "Produk Grooming",
+     "sort": 9
+    },
+    {
+     "slug": "perlengkapan-salon",
+     "name": "Perlengkapan Salon",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "rumah-dapur",
+   "name": "Rumah & Dapur",
+   "sort": 5,
+   "subs": [
+    {
+     "slug": "furniture",
+     "name": "Furniture",
+     "sort": 1
+    },
+    {
+     "slug": "dekorasi-rumah",
+     "name": "Dekorasi Rumah",
+     "sort": 2
+    },
+    {
+     "slug": "peralatan-dapur",
+     "name": "Peralatan Dapur",
+     "sort": 3
+    },
+    {
+     "slug": "peralatan-masak",
+     "name": "Peralatan Masak",
+     "sort": 4
+    },
+    {
+     "slug": "peralatan-makan",
+     "name": "Peralatan Makan",
+     "sort": 5
+    },
+    {
+     "slug": "peralatan-kebersihan",
+     "name": "Peralatan Kebersihan",
+     "sort": 6
+    },
+    {
+     "slug": "perlengkapan-kamar-tidur",
+     "name": "Perlengkapan Kamar Tidur",
+     "sort": 7
+    },
+    {
+     "slug": "perlengkapan-kamar-mandi",
+     "name": "Perlengkapan Kamar Mandi",
+     "sort": 8
+    },
+    {
+     "slug": "lampu-penerangan",
+     "name": "Lampu & Penerangan",
+     "sort": 9
+    },
+    {
+     "slug": "elektronik-rumah-tangga",
+     "name": "Elektronik Rumah Tangga",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "ibu-bayi",
+   "name": "Ibu & Bayi",
+   "sort": 6,
+   "subs": [
+    {
+     "slug": "pakaian-bayi",
+     "name": "Pakaian Bayi",
+     "sort": 1
+    },
+    {
+     "slug": "popok-diapers",
+     "name": "Popok & Diapers",
+     "sort": 2
+    },
+    {
+     "slug": "susu-makanan-bayi",
+     "name": "Susu & Makanan Bayi",
+     "sort": 3
+    },
+    {
+     "slug": "perlengkapan-menyusui",
+     "name": "Perlengkapan Menyusui",
+     "sort": 4
+    },
+    {
+     "slug": "perawatan-bayi",
+     "name": "Perawatan Bayi",
+     "sort": 5
+    },
+    {
+     "slug": "stroller-kereta-bayi",
+     "name": "Stroller & Kereta Bayi",
+     "sort": 6
+    },
+    {
+     "slug": "mainan-bayi",
+     "name": "Mainan Bayi",
+     "sort": 7
+    },
+    {
+     "slug": "perlengkapan-tidur-bayi",
+     "name": "Perlengkapan Tidur Bayi",
+     "sort": 8
+    },
+    {
+     "slug": "perlengkapan-ibu-hamil",
+     "name": "Perlengkapan Ibu Hamil",
+     "sort": 9
+    },
+    {
+     "slug": "perlengkapan-anak",
+     "name": "Perlengkapan Anak",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "makanan-minuman",
+   "name": "Makanan & Minuman",
+   "sort": 7,
+   "subs": [
+    {
+     "slug": "makanan-ringan",
+     "name": "Makanan Ringan",
+     "sort": 1
+    },
+    {
+     "slug": "makanan-instan",
+     "name": "Makanan Instan",
+     "sort": 2
+    },
+    {
+     "slug": "sembako",
+     "name": "Sembako",
+     "sort": 3
+    },
+    {
+     "slug": "minuman-kemasan",
+     "name": "Minuman Kemasan",
+     "sort": 4
+    },
+    {
+     "slug": "kopi-teh",
+     "name": "Kopi & Teh",
+     "sort": 5
+    },
+    {
+     "slug": "bahan-kue",
+     "name": "Bahan Kue",
+     "sort": 6
+    },
+    {
+     "slug": "bumbu-rempah",
+     "name": "Bumbu & Rempah",
+     "sort": 7
+    },
+    {
+     "slug": "makanan-beku",
+     "name": "Makanan Beku",
+     "sort": 8
+    },
+    {
+     "slug": "makanan-kering",
+     "name": "Makanan Kering",
+     "sort": 9
+    },
+    {
+     "slug": "produk-organik",
+     "name": "Produk Organik",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "kesehatan",
+   "name": "Kesehatan",
+   "sort": 8,
+   "subs": [
+    {
+     "slug": "vitamin-suplemen",
+     "name": "Vitamin & Suplemen",
+     "sort": 1
+    },
+    {
+     "slug": "alat-kesehatan",
+     "name": "Alat Kesehatan",
+     "sort": 2
+    },
+    {
+     "slug": "alat-ukur-kesehatan",
+     "name": "Alat Ukur Kesehatan",
+     "sort": 3
+    },
+    {
+     "slug": "perlengkapan-p3k",
+     "name": "Perlengkapan P3K",
+     "sort": 4
+    },
+    {
+     "slug": "masker-pelindung",
+     "name": "Masker & Pelindung",
+     "sort": 5
+    },
+    {
+     "slug": "perawatan-lansia",
+     "name": "Perawatan Lansia",
+     "sort": 6
+    },
+    {
+     "slug": "perlengkapan-medis",
+     "name": "Perlengkapan Medis",
+     "sort": 7
+    },
+    {
+     "slug": "produk-kebugaran",
+     "name": "Produk Kebugaran",
+     "sort": 8
+    },
+    {
+     "slug": "perawatan-mata",
+     "name": "Perawatan Mata",
+     "sort": 9
+    },
+    {
+     "slug": "perawatan-gigi",
+     "name": "Perawatan Gigi",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "olahraga-outdoor",
+   "name": "Olahraga & Outdoor",
+   "sort": 9,
+   "subs": [
+    {
+     "slug": "pakaian-olahraga",
+     "name": "Pakaian Olahraga",
+     "sort": 1
+    },
+    {
+     "slug": "sepatu-olahraga",
+     "name": "Sepatu Olahraga",
+     "sort": 2
+    },
+    {
+     "slug": "alat-fitness",
+     "name": "Alat Fitness",
+     "sort": 3
+    },
+    {
+     "slug": "peralatan-gym",
+     "name": "Peralatan Gym",
+     "sort": 4
+    },
+    {
+     "slug": "sepeda-aksesoris",
+     "name": "Sepeda & Aksesoris",
+     "sort": 5
+    },
+    {
+     "slug": "peralatan-sepak-bola",
+     "name": "Peralatan Sepak Bola",
+     "sort": 6
+    },
+    {
+     "slug": "peralatan-badminton",
+     "name": "Peralatan Badminton",
+     "sort": 7
+    },
+    {
+     "slug": "peralatan-renang",
+     "name": "Peralatan Renang",
+     "sort": 8
+    },
+    {
+     "slug": "perlengkapan-camping",
+     "name": "Perlengkapan Camping",
+     "sort": 9
+    },
+    {
+     "slug": "perlengkapan-outdoor",
+     "name": "Perlengkapan Outdoor",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "otomotif",
+   "name": "Otomotif",
+   "sort": 10,
+   "subs": [
+    {
+     "slug": "sparepart-motor",
+     "name": "Sparepart Motor",
+     "sort": 1
+    },
+    {
+     "slug": "sparepart-mobil",
+     "name": "Sparepart Mobil",
+     "sort": 2
+    },
+    {
+     "slug": "oli-pelumas",
+     "name": "Oli & Pelumas",
+     "sort": 3
+    },
+    {
+     "slug": "helm",
+     "name": "Helm",
+     "sort": 4
+    },
+    {
+     "slug": "aksesoris-motor",
+     "name": "Aksesoris Motor",
+     "sort": 5
+    },
+    {
+     "slug": "aksesoris-mobil",
+     "name": "Aksesoris Mobil",
+     "sort": 6
+    },
+    {
+     "slug": "ban-velg",
+     "name": "Ban & Velg",
+     "sort": 7
+    },
+    {
+     "slug": "peralatan-bengkel",
+     "name": "Peralatan Bengkel",
+     "sort": 8
+    },
+    {
+     "slug": "audio-mobil",
+     "name": "Audio Mobil",
+     "sort": 9
+    },
+    {
+     "slug": "perawatan-kendaraan",
+     "name": "Perawatan Kendaraan",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "hobi-koleksi",
+   "name": "Hobi & Koleksi",
+   "sort": 11,
+   "subs": [
+    {
+     "slug": "mainan-anak",
+     "name": "Mainan Anak",
+     "sort": 1
+    },
+    {
+     "slug": "action-figure",
+     "name": "Action Figure",
+     "sort": 2
+    },
+    {
+     "slug": "koleksi-diecast",
+     "name": "Koleksi Diecast",
+     "sort": 3
+    },
+    {
+     "slug": "alat-musik",
+     "name": "Alat Musik",
+     "sort": 4
+    },
+    {
+     "slug": "perlengkapan-melukis",
+     "name": "Perlengkapan Melukis",
+     "sort": 5
+    },
+    {
+     "slug": "kerajinan-tangan",
+     "name": "Kerajinan Tangan",
+     "sort": 6
+    },
+    {
+     "slug": "perlengkapan-memancing",
+     "name": "Perlengkapan Memancing",
+     "sort": 7
+    },
+    {
+     "slug": "board-game",
+     "name": "Board Game",
+     "sort": 8
+    },
+    {
+     "slug": "koleksi-antik",
+     "name": "Koleksi Antik",
+     "sort": 9
+    },
+    {
+     "slug": "perlengkapan-fotografi",
+     "name": "Perlengkapan Fotografi",
+     "sort": 10
+    }
+   ]
+  },
+  {
+   "slug": "buku-alat-tulis",
+   "name": "Buku & Alat Tulis",
+   "sort": 12,
+   "subs": [
+    {
+     "slug": "buku-pelajaran",
+     "name": "Buku Pelajaran",
+     "sort": 1
+    },
+    {
+     "slug": "buku-novel",
+     "name": "Buku Novel",
+     "sort": 2
+    },
+    {
+     "slug": "buku-motivasi",
+     "name": "Buku Motivasi",
+     "sort": 3
+    },
+    {
+     "slug": "buku-agama",
+     "name": "Buku Agama",
+     "sort": 4
+    },
+    {
+     "slug": "buku-anak",
+     "name": "Buku Anak",
+     "sort": 5
+    },
+    {
+     "slug": "alat-tulis",
+     "name": "Alat Tulis",
+     "sort": 6
+    },
+    {
+     "slug": "buku-catatan",
+     "name": "Buku Catatan",
+     "sort": 7
+    },
+    {
+     "slug": "perlengkapan-sekolah",
+     "name": "Perlengkapan Sekolah",
+     "sort": 8
+    },
+    {
+     "slug": "perlengkapan-kantor",
+     "name": "Perlengkapan Kantor",
+     "sort": 9
+    },
+    {
+     "slug": "perlengkapan-printing",
+     "name": "Perlengkapan Printing",
+     "sort": 10
+    }
+   ]
+  }
+ ],
+ "brand": [
+  {
+   "slug": "samsung",
+   "name": "Samsung"
+  },
+  {
+   "slug": "apple",
+   "name": "Apple"
+  },
+  {
+   "slug": "xiaomi",
+   "name": "Xiaomi"
+  },
+  {
+   "slug": "oppo",
+   "name": "OPPO"
+  },
+  {
+   "slug": "vivo",
+   "name": "vivo"
+  },
+  {
+   "slug": "asus",
+   "name": "ASUS"
+  },
+  {
+   "slug": "lenovo",
+   "name": "Lenovo"
+  },
+  {
+   "slug": "acer",
+   "name": "Acer"
+  },
+  {
+   "slug": "hp",
+   "name": "HP"
+  },
+  {
+   "slug": "sony",
+   "name": "Sony"
+  },
+  {
+   "slug": "jbl",
+   "name": "JBL"
+  },
+  {
+   "slug": "logitech",
+   "name": "Logitech"
+  },
+  {
+   "slug": "erigo",
+   "name": "Erigo"
+  },
+  {
+   "slug": "3second",
+   "name": "3Second"
+  },
+  {
+   "slug": "roughneck",
+   "name": "Roughneck"
+  },
+  {
+   "slug": "eiger",
+   "name": "Eiger"
+  },
+  {
+   "slug": "levis",
+   "name": "Levi's"
+  },
+  {
+   "slug": "uniqlo",
+   "name": "Uniqlo"
+  },
+  {
+   "slug": "h-m",
+   "name": "H&M"
+  },
+  {
+   "slug": "zara",
+   "name": "Zara"
+  },
+  {
+   "slug": "cardinal",
+   "name": "Cardinal"
+  },
+  {
+   "slug": "the-executive",
+   "name": "The Executive"
+  },
+  {
+   "slug": "this-is-april",
+   "name": "This Is April"
+  },
+  {
+   "slug": "nevada",
+   "name": "Nevada"
+  },
+  {
+   "slug": "minimal",
+   "name": "Minimal"
+  },
+  {
+   "slug": "berrybenka",
+   "name": "Berrybenka"
+  },
+  {
+   "slug": "buttonscarves",
+   "name": "Buttonscarves"
+  },
+  {
+   "slug": "rabbani",
+   "name": "Rabbani"
+  },
+  {
+   "slug": "zoya",
+   "name": "Zoya"
+  },
+  {
+   "slug": "wardah",
+   "name": "Wardah"
+  },
+  {
+   "slug": "emina",
+   "name": "Emina"
+  },
+  {
+   "slug": "make-over",
+   "name": "Make Over"
+  },
+  {
+   "slug": "somethinc",
+   "name": "Somethinc"
+  },
+  {
+   "slug": "skintific",
+   "name": "Skintific"
+  },
+  {
+   "slug": "scarlett",
+   "name": "Scarlett"
+  },
+  {
+   "slug": "ms-glow",
+   "name": "MS Glow"
+  },
+  {
+   "slug": "garnier",
+   "name": "Garnier"
+  },
+  {
+   "slug": "maybelline",
+   "name": "Maybelline"
+  },
+  {
+   "slug": "loreal",
+   "name": "L'Or\u00e9al"
+  },
+  {
+   "slug": "ikea",
+   "name": "IKEA"
+  },
+  {
+   "slug": "krisbow",
+   "name": "Krisbow"
+  },
+  {
+   "slug": "miyako",
+   "name": "Miyako"
+  },
+  {
+   "slug": "philips",
+   "name": "Philips"
+  },
+  {
+   "slug": "maspion",
+   "name": "Maspion"
+  },
+  {
+   "slug": "oxone",
+   "name": "Oxone"
+  },
+  {
+   "slug": "locknlock",
+   "name": "LocknLock"
+  },
+  {
+   "slug": "tefal",
+   "name": "Tefal"
+  },
+  {
+   "slug": "modena",
+   "name": "Modena"
+  },
+  {
+   "slug": "cosmos",
+   "name": "Cosmos"
+  },
+  {
+   "slug": "pigeon",
+   "name": "Pigeon"
+  },
+  {
+   "slug": "philips-avent",
+   "name": "Philips Avent"
+  },
+  {
+   "slug": "johnsons-baby",
+   "name": "Johnson's Baby"
+  },
+  {
+   "slug": "zwitsal",
+   "name": "Zwitsal"
+  },
+  {
+   "slug": "mamypoko",
+   "name": "MamyPoko"
+  },
+  {
+   "slug": "merries",
+   "name": "Merries"
+  },
+  {
+   "slug": "pampers",
+   "name": "Pampers"
+  },
+  {
+   "slug": "cussons-baby",
+   "name": "Cussons Baby"
+  },
+  {
+   "slug": "baby-safe",
+   "name": "Baby Safe"
+  },
+  {
+   "slug": "nuna",
+   "name": "Nuna"
+  },
+  {
+   "slug": "indomie",
+   "name": "Indomie"
+  },
+  {
+   "slug": "abc",
+   "name": "ABC"
+  },
+  {
+   "slug": "sari-roti",
+   "name": "Sari Roti"
+  },
+  {
+   "slug": "mayora",
+   "name": "Mayora"
+  },
+  {
+   "slug": "garudafood",
+   "name": "Garudafood"
+  },
+  {
+   "slug": "teh-pucuk-harum",
+   "name": "Teh Pucuk Harum"
+  },
+  {
+   "slug": "kapal-api",
+   "name": "Kapal Api"
+  },
+  {
+   "slug": "good-day",
+   "name": "Good Day"
+  },
+  {
+   "slug": "ultra-milk",
+   "name": "Ultra Milk"
+  },
+  {
+   "slug": "frisian-flag",
+   "name": "Frisian Flag"
+  },
+  {
+   "slug": "omron",
+   "name": "Omron"
+  },
+  {
+   "slug": "beurer",
+   "name": "Beurer"
+  },
+  {
+   "slug": "onemed",
+   "name": "OneMed"
+  },
+  {
+   "slug": "hansaplast",
+   "name": "Hansaplast"
+  },
+  {
+   "slug": "sensodyne",
+   "name": "Sensodyne"
+  },
+  {
+   "slug": "pepsodent",
+   "name": "Pepsodent"
+  },
+  {
+   "slug": "oral-b",
+   "name": "Oral-B"
+  },
+  {
+   "slug": "cendo",
+   "name": "Cendo"
+  },
+  {
+   "slug": "3m",
+   "name": "3M"
+  },
+  {
+   "slug": "thermos",
+   "name": "Thermos"
+  },
+  {
+   "slug": "adidas",
+   "name": "Adidas"
+  },
+  {
+   "slug": "nike",
+   "name": "Nike"
+  },
+  {
+   "slug": "puma",
+   "name": "Puma"
+  },
+  {
+   "slug": "reebok",
+   "name": "Reebok"
+  },
+  {
+   "slug": "new-balance",
+   "name": "New Balance"
+  },
+  {
+   "slug": "decathlon",
+   "name": "Decathlon"
+  },
+  {
+   "slug": "consina",
+   "name": "Consina"
+  },
+  {
+   "slug": "specs",
+   "name": "Specs"
+  },
+  {
+   "slug": "yonex",
+   "name": "Yonex"
+  },
+  {
+   "slug": "honda",
+   "name": "Honda"
+  },
+  {
+   "slug": "yamaha",
+   "name": "Yamaha"
+  },
+  {
+   "slug": "toyota",
+   "name": "Toyota"
+  },
+  {
+   "slug": "suzuki",
+   "name": "Suzuki"
+  },
+  {
+   "slug": "daihatsu",
+   "name": "Daihatsu"
+  },
+  {
+   "slug": "shell",
+   "name": "Shell"
+  },
+  {
+   "slug": "federal-oil",
+   "name": "Federal Oil"
+  },
+  {
+   "slug": "ngk",
+   "name": "NGK"
+  },
+  {
+   "slug": "aspira",
+   "name": "Aspira"
+  },
+  {
+   "slug": "michelin",
+   "name": "Michelin"
+  },
+  {
+   "slug": "lego",
+   "name": "LEGO"
+  },
+  {
+   "slug": "hot-wheels",
+   "name": "Hot Wheels"
+  },
+  {
+   "slug": "bandai",
+   "name": "Bandai"
+  },
+  {
+   "slug": "mattel",
+   "name": "Mattel"
+  },
+  {
+   "slug": "hasbro",
+   "name": "Hasbro"
+  },
+  {
+   "slug": "yamaha-music",
+   "name": "Yamaha Music"
+  },
+  {
+   "slug": "fender",
+   "name": "Fender"
+  },
+  {
+   "slug": "casio",
+   "name": "Casio"
+  },
+  {
+   "slug": "canon",
+   "name": "Canon"
+  },
+  {
+   "slug": "fujifilm",
+   "name": "Fujifilm"
+  },
+  {
+   "slug": "gramedia",
+   "name": "Gramedia"
+  },
+  {
+   "slug": "elex-media-komputindo",
+   "name": "Elex Media Komputindo"
+  },
+  {
+   "slug": "mizan",
+   "name": "Mizan"
+  },
+  {
+   "slug": "erlangga",
+   "name": "Erlangga"
+  },
+  {
+   "slug": "tiga-serangkai",
+   "name": "Tiga Serangkai"
+  },
+  {
+   "slug": "faber-castell",
+   "name": "Faber-Castell"
+  },
+  {
+   "slug": "joyko",
+   "name": "Joyko"
+  },
+  {
+   "slug": "pilot",
+   "name": "Pilot"
+  },
+  {
+   "slug": "stabilo",
+   "name": "Stabilo"
+  },
+  {
+   "slug": "kenko",
+   "name": "Kenko"
+  }
+ ]
+}

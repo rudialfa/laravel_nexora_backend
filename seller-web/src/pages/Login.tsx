@@ -59,7 +59,7 @@ export default function Login() {
           {busy ? 'Memproses...' : 'Masuk'}
         </button>
         <p className="muted">
-          Belum punya akun? <a href="/#/daftar">Daftar akun Nexora</a>, lalu kembali ke sini untuk mengajukan buka toko.
+          Belum punya akun? <a href="/daftar">Daftar akun Nexora</a>, lalu kembali ke sini untuk mengajukan buka toko.
         </p>
       </form>
     </div>

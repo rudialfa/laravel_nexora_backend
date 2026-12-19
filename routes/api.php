@@ -394,7 +394,9 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin|super_admin'])->prefix(
         Route::patch('/pages/{slug}', [$c, 'updatePage'])->where('slug', '[a-z0-9\-]+');
         Route::delete('/pages/{slug}', [$c, 'deletePage'])->where('slug', '[a-z0-9\-]+');
 
+        Route::post('/ecosystem-apps', [$c, 'createApp']);
         Route::patch('/ecosystem-apps/{slug}', [$c, 'updateApp'])->where('slug', '[a-z0-9\-]+');
+        Route::delete('/ecosystem-apps/{slug}', [$c, 'deleteApp'])->where('slug', '[a-z0-9\-]+');
     });
 
     Route::middleware('throttle:20,1,admin-konten-gambar')->group(function () use ($c) {

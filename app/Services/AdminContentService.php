@@ -217,6 +217,36 @@ class AdminContentService
     }
 
     /** @return array<string, mixed> */
+    public function createApp(array $d): array
+    {
+        $play = trim((string) ($d['play_store_url'] ?? ''));
+
+        $a = EcosystemApp::query()->create([
+            'name'           => $this->bersihkan($d['name']),
+            'slug'           => $d['slug'],
+            'tagline'        => isset($d['tagline']) ? ($this->bersihkan($d['tagline']) ?: null) : null,
+            'description'    => isset($d['description']) ? ($this->bersihkan($d['description']) ?: null) : null,
+            'play_store_url' => $play === '' ? null : $play,
+            'sort_order'     => (int) ($d['sort_order'] ?? ((int) EcosystemApp::query()->max('sort_order') + 1)),
+            'is_active'      => (bool) ($d['is_active'] ?? true),
+        ]);
+
+        return $this->aplikasi($a->fresh());
+    }
+
+    public function deleteApp(string $slug): void
+    {
+        $a = EcosystemApp::query()->where('slug', $slug)->firstOrFail();
+        $ikon = $a->icon_path;
+        $banner = $a->banner_path;
+
+        $a->delete();
+
+        $this->hapusBerkas($ikon);
+        $this->hapusBerkas($banner);
+    }
+
+    /** @return array<string, mixed> */
     public function updateApp(string $slug, array $d): array
     {
         $a   = EcosystemApp::query()->where('slug', $slug)->firstOrFail();

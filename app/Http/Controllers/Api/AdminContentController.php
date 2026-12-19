@@ -117,6 +117,18 @@ class AdminContentController extends Controller
         return ApiResponse::success($this->s->app($slug), 'Aplikasi ekosistem berhasil dimuat.');
     }
 
+    public function createApp(UpdateEcosystemApp $r): JsonResponse
+    {
+        return ApiResponse::success($this->s->createApp($r->validated()), 'Aplikasi ekosistem dibuat.', 201);
+    }
+
+    public function deleteApp(string $slug): JsonResponse
+    {
+        $this->s->deleteApp($slug);
+
+        return ApiResponse::success(null, 'Aplikasi ekosistem dihapus.');
+    }
+
     public function updateApp(UpdateEcosystemApp $r, string $slug): JsonResponse
     {
         return ApiResponse::success($this->s->updateApp($slug, $r->validated()), 'Aplikasi ekosistem diperbarui.');

@@ -13,8 +13,11 @@ class UpdateEcosystemApp extends FormRequest
 
     public function rules(): array
     {
+        $baru = $this->isMethod('POST');
+
         return [
-            'name'           => ['sometimes', 'string', 'max:100'],
+            'slug'           => $baru ? ['required', 'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/', 'max:100', 'unique:ecosystem_apps,slug'] : ['prohibited'],
+            'name'           => [$baru ? 'required' : 'sometimes', 'string', 'max:100'],
             'tagline'        => ['nullable', 'string', 'max:150'],
             'description'    => ['nullable', 'string', 'max:2000'],
             'play_store_url' => ['nullable', 'string', 'max:255', 'regex:#^https://play\.google\.com/store/apps/details\?id=[A-Za-z0-9._]+(&[^\s]*)?$#'],
@@ -30,6 +33,6 @@ class UpdateEcosystemApp extends FormRequest
 
     public function attributes(): array
     {
-        return ['name' => 'nama', 'tagline' => 'tagline', 'description' => 'deskripsi', 'play_store_url' => 'tautan Play Store'];
+        return ['slug' => 'slug', 'name' => 'nama', 'tagline' => 'tagline', 'description' => 'deskripsi', 'play_store_url' => 'tautan Play Store'];
     }
 }

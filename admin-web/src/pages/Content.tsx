@@ -758,20 +758,25 @@ type App = {
 };
 const PLAY = /^https:\/\/play\.google\.com\/store\/apps\/details\?id=[A-Za-z0-9._]+(&[^\s]*)?$/;
 
-function FormApp({ awal, onClose, onSaved }: { awal: App; onClose: () => void; onSaved: () => void }) {
-  const [name, setName] = useState(awal.name);
-  const [tagline, setTagline] = useState(awal.tagline ?? '');
-  const [desc, setDesc] = useState(awal.description ?? '');
-  const [play, setPlay] = useState(awal.play_store_url ?? '');
-  const [urut, setUrut] = useState(String(awal.sort_order));
-  const [aktif, setAktif] = useState(awal.is_active);
-  const [icon, setIcon] = useState(awal.icon_url);
-  const [banner, setBanner] = useState(awal.banner_url);
+function FormApp({ awal, onClose, onSaved }: { awal: App | null; onClose: () => void; onSaved: () => void }) {
+  const [cur, setCur] = useState<App | null>(awal);
+  const edit = cur !== null;
+  const [slug, setSlug] = useState(awal?.slug ?? '');
+  const [name, setName] = useState(awal?.name ?? '');
+  const [tagline, setTagline] = useState(awal?.tagline ?? '');
+  const [desc, setDesc] = useState(awal?.description ?? '');
+  const [play, setPlay] = useState(awal?.play_store_url ?? '');
+  const [urut, setUrut] = useState(awal ? String(awal.sort_order) : '0');
+  const [aktif, setAktif] = useState(awal?.is_active ?? true);
+  const [icon, setIcon] = useState(awal?.icon_url ?? null);
+  const [banner, setBanner] = useState(awal?.banner_url ?? null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
 
   const u = Number(urut);
   const salah: string[] = [];
+  if (!edit && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) salah.push('Slug: huruf kecil, angka, tanda hubung (maks 100).');
   if (!name.trim() || name.trim().length > 100) salah.push('Nama wajib, maksimal 100 karakter.');
   if (play && !PLAY.test(play.trim())) salah.push('Tautan harus alamat Play Store: https://play.google.com/store/apps/details?id=...');
   if (urut === '' || !Number.isInteger(u) || u < 0 || u > 65535) salah.push('Urutan 0-65535.');
@@ -781,19 +786,27 @@ function FormApp({ awal, onClose, onSaved }: { awal: App; onClose: () => void; o
     if (!valid || busy) return;
     setBusy(true);
     setErr(null);
+    setInfo(null);
+    const body = {
+      name: name.trim(),
+      tagline: tagline.trim() || null,
+      description: desc.trim() || null,
+      play_store_url: play.trim() || null,
+      sort_order: u,
+      is_active: aktif,
+    };
     try {
-      await request('PATCH', '/admin/ecosystem-apps/' + awal.slug, {
-        body: {
-          name: name.trim(),
-          tagline: tagline.trim() || null,
-          description: desc.trim() || null,
-          play_store_url: play.trim() || null,
-          sort_order: u,
-          is_active: aktif,
-        },
-      });
-      onSaved();
-      onClose();
+      if (cur) {
+        await request('PATCH', '/admin/ecosystem-apps/' + cur.slug, { body });
+        onSaved();
+        onClose();
+      } else {
+        const j = await request('POST', '/admin/ecosystem-apps', { body: { ...body, slug } });
+        setCur(j.data as App);
+        setInfo('Aplikasi dibuat. Sekarang Anda bisa mengunggah ikon dan banner di bawah.');
+        onSaved();
+        setBusy(false);
+      }
     } catch (e) {
       setErr(pesanGalat(e));
       setBusy(false);
@@ -801,17 +814,25 @@ function FormApp({ awal, onClose, onSaved }: { awal: App; onClose: () => void; o
   }
 
   async function unggah(type: 'icon' | 'banner', f: File) {
+    if (!cur) return;
     const form = new FormData();
     form.append('image', f);
-    const j = await request('POST', '/admin/ecosystem-apps/' + awal.slug + '/image/' + type, { form });
+    const j = await request('POST', '/admin/ecosystem-apps/' + cur.slug + '/image/' + type, { form });
     if (type === 'icon') setIcon(j.data?.icon_url ?? null);
     else setBanner(j.data?.banner_url ?? null);
     onSaved();
   }
 
   return (
-    <Modal title={'Ubah ' + awal.name} onClose={onClose} wide>
+    <Modal title={cur ? 'Ubah ' + cur.name : 'Aplikasi baru'} onClose={onClose} wide>
       {err && <div className="error-box">{err}</div>}
+      {info && (
+        <div style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', padding: '10px 12px', borderRadius: 8, marginBottom: 12 }}>{info}</div>
+      )}
+      <label>
+        Slug {edit && <span className="muted">(tidak dapat diubah)</span>}
+        <input type="text" value={slug} disabled={edit} maxLength={100} onChange={(e) => setSlug(e.target.value.toLowerCase().trim())} />
+      </label>
       <label>
         Nama
         <input type="text" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
@@ -845,23 +866,38 @@ function FormApp({ awal, onClose, onSaved }: { awal: App; onClose: () => void; o
       )}
       <div className="actions">
         <button className="btn" onClick={onClose}>
-          Batal
+          {cur && info ? 'Selesai' : 'Batal'}
         </button>
         <button className="btn primary" disabled={!valid || busy} onClick={() => void simpan()}>
-          {busy ? 'Menyimpan...' : 'Simpan perubahan'}
+          {busy ? 'Menyimpan...' : cur ? 'Simpan perubahan' : 'Buat aplikasi'}
         </button>
       </div>
-      <GambarBox judul="Ikon" url={icon} maksKb={3072} onUpload={(f) => unggah('icon', f)} />
-      <GambarBox judul="Banner" url={banner} maksKb={3072} onUpload={(f) => unggah('banner', f)} />
+      {cur ? (
+        <>
+          <GambarBox judul="Ikon" url={icon} maksKb={3072} onUpload={(f) => unggah('icon', f)} />
+          <GambarBox judul="Banner" url={banner} maksKb={3072} onUpload={(f) => unggah('banner', f)} />
+        </>
+      ) : (
+        <small className="muted">Ikon dan banner bisa diunggah setelah aplikasi dibuat.</small>
+      )}
     </Modal>
   );
 }
 
 function TabApp() {
   const [tick, setTick] = useState(0);
-  const [form, setForm] = useState<App | null>(null);
+  const [form, setForm] = useState<App | 'baru' | null>(null);
+  const [hapus, setHapus] = useState<App | null>(null);
+  const muat = () => setTick((t) => t + 1);
   return (
     <>
+      <div className="card toolbar">
+        <div className="actions">
+          <button className="btn primary" onClick={() => setForm('baru')}>
+            Aplikasi baru
+          </button>
+        </div>
+      </div>
       <div className="card">
         <Daftar<App> path="/admin/ecosystem-apps" tick={tick}>
           {(items) =>
@@ -896,9 +932,14 @@ function TabApp() {
                         </td>
                         <td className="num">{a.sort_order}</td>
                         <td className="num">
-                          <button className="btn" onClick={() => setForm(a)}>
-                            Ubah
-                          </button>
+                          <div className="actions">
+                            <button className="btn" onClick={() => setForm(a)}>
+                              Ubah
+                            </button>
+                            <button className="btn danger" onClick={() => setHapus(a)}>
+                              Hapus
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -909,7 +950,19 @@ function TabApp() {
           }
         </Daftar>
       </div>
-      {form && <FormApp awal={form} onClose={() => setForm(null)} onSaved={() => setTick((t) => t + 1)} />}
+      {form && <FormApp awal={form === 'baru' ? null : form} onClose={() => setForm(null)} onSaved={muat} />}
+      {hapus && (
+        <ConfirmDialog
+          title="Hapus aplikasi"
+          message={'Hapus aplikasi "' + hapus.name + '" (' + hapus.slug + ')? Ikon dan banner ikut terhapus.'}
+          confirmLabel="Hapus"
+          onConfirm={async () => {
+            await request('DELETE', '/admin/ecosystem-apps/' + hapus.slug);
+            muat();
+          }}
+          onClose={() => setHapus(null)}
+        />
+      )}
     </>
   );
 }
