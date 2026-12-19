@@ -139,6 +139,8 @@ export type Alamat = {
   village: string | null;
   postal_code: string;
   street: string;
+  latitude?: number | null;
+  longitude?: number | null;
   biteship_area_id: string | null;
   is_default: boolean;
 };

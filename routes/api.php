@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Admin\BrandController as AdminBrandController;
 use App\Http\Controllers\Api\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Api\Admin\StoreApplicationController as AdminStoreApplicationController;
 use App\Http\Controllers\Api\AddressController;
+use App\Http\Controllers\Api\MapsController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
 use App\Http\Controllers\Api\BiteshipWebhookController;
@@ -145,6 +146,13 @@ Route::prefix('v1')->group(function () {
         // Cek ongkos kirim (Biteship): maksimal 20 permintaan per menit per pengguna
         Route::prefix('shipping')->middleware('throttle:20,1,shipping-rates')->group(function () {
             Route::post('/rates', [ShippingController::class, 'rates']);
+        });
+
+        // Peta alamat (Google): pencarian dan alamat dari titik, maksimal 40 permintaan per menit per pengguna
+        Route::prefix('maps')->middleware('throttle:40,1,maps')->group(function () {
+            Route::get('/config', [MapsController::class, 'konfigurasi']);
+            Route::get('/cari', [MapsController::class, 'cari']);
+            Route::get('/titik', [MapsController::class, 'titik']);
         });
 
         // Pencarian area pengiriman (Biteship): maksimal 30 permintaan per menit per pengguna

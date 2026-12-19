@@ -1,8 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { request } from './api';
 import { daftarGalat, pesanGalat } from './errors';
 import { useDebounced } from './hooks';
 import { ErrorBox, ErrorList, Field, Modal } from './ui';
+import { PetaPilih, type HasilTitik } from './peta';
 import type { Alamat } from './types';
 
 type Area = { id: string; label: string; provinsi: string; kota: string; kecamatan: string; kodepos: string };
@@ -96,10 +97,15 @@ export function AlamatForm({ awal, onSimpan, onTutup }: { awal: Alamat | null; o
     biteship_area_id: awal?.biteship_area_id ?? '',
     is_default: awal?.is_default ?? false,
   });
+  const [koordinat, setKoordinat] = useState<{ lat: number; lng: number } | null>(
+    awal && awal.latitude != null && awal.longitude != null ? { lat: awal.latitude, lng: awal.longitude } : null,
+  );
+  const [infoPeta, setInfoPeta] = useState<string | null>(null);
   const [areaLabel, setAreaLabel] = useState(awal?.biteship_area_id ? 'Area tersimpan (cari lagi untuk mengganti)' : '');
   const [busy, setBusy] = useState(false);
   const [errs, setErrs] = useState<string[]>([]);
 
+  const ultimaJalan = useRef('');
   const ubah = (k: keyof typeof f, v: string | boolean) => setF((s) => ({ ...s, [k]: v }));
 
   const pilihArea = (a: Area) => {
@@ -114,6 +120,28 @@ export function AlamatForm({ awal, onSimpan, onTutup }: { awal: Alamat | null; o
     }));
   };
 
+  const pilihTitik = (h: HasilTitik) => {
+    setKoordinat({ lat: h.lat, lng: h.lng });
+    setF((s) => ({
+      ...s,
+      province: h.area?.province || h.provinsi || s.province,
+      city: h.area?.city || h.kota || s.city,
+      district: h.area?.district || h.kecamatan || s.district,
+      village: h.kelurahan || s.village,
+      postal_code: h.area?.postal_code || h.kodepos || s.postal_code,
+      street: s.street.trim() === '' || s.street === ultimaJalan.current ? h.jalan || h.alamat || s.street : s.street,
+      biteship_area_id: h.area ? h.area.id : '',
+    }));
+    ultimaJalan.current = h.jalan || h.alamat;
+    if (h.area) {
+      setAreaLabel(h.area.name || [h.area.district, h.area.city].filter(Boolean).join(', '));
+      setInfoPeta(null);
+    } else {
+      setAreaLabel('');
+      setInfoPeta('Area pengiriman belum cocok otomatis. Cari kecamatan di kolom pencarian di bawah peta.');
+    }
+  };
+
   const kirim = async (e: FormEvent) => {
     e.preventDefault();
     setErrs([]);
@@ -123,7 +151,7 @@ export function AlamatForm({ awal, onSimpan, onTutup }: { awal: Alamat | null; o
     }
     setBusy(true);
     try {
-      const body = { ...f, village: f.village.trim() === '' ? null : f.village.trim() };
+      const body = { ...f, latitude: koordinat?.lat ?? null, longitude: koordinat?.lng ?? null, village: f.village.trim() === '' ? null : f.village.trim() };
       const j = awal ? await request('PATCH', '/addresses/' + awal.id, { body }) : await request('POST', '/addresses', { body });
       onSimpan(j.data as Alamat);
     } catch (x) {
@@ -137,6 +165,8 @@ export function AlamatForm({ awal, onSimpan, onTutup }: { awal: Alamat | null; o
     <Modal title={awal ? 'Ubah alamat' : 'Tambah alamat'} onClose={onTutup} wide>
       <form className="stack" onSubmit={kirim}>
         <ErrorList items={errs} />
+        <PetaPilih awal={koordinat} onPilih={pilihTitik} />
+        {infoPeta && <div className="galat-teks">{infoPeta}</div>}
         <CariArea onPilih={pilihArea} />
         {areaLabel && <div className="ok-box">Area dipilih: {areaLabel}</div>}
         <div className="form-grid">
