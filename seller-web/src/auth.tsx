@@ -40,6 +40,14 @@ function simpanUser(u: SellerUser | null): void {
 
 const ADA_TOKO = ['seller', 'seller_staff'];
 
+function tokenPelanggan(): string | null {
+  try {
+    return localStorage.getItem('nexora_customer_token');
+  } catch {
+    return null;
+  }
+}
+
 function punyaPeranToko(u: SellerUser | null): boolean {
   return !!u && u.roles.some((r) => ADA_TOKO.includes(r));
 }
@@ -47,7 +55,7 @@ function punyaPeranToko(u: SellerUser | null): boolean {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<SellerUser | null>(() => (tokenStore.get() ? bacaUser() : null));
   const [me, setMe] = useState<SellerMe | null>(null);
-  const [ready, setReady] = useState(() => !tokenStore.get());
+  const [ready, setReady] = useState(() => !tokenStore.get() && !tokenPelanggan());
 
   const bersihkan = useCallback(() => {
     tokenStore.clear();
@@ -56,24 +64,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMe(null);
   }, []);
 
-  // Saat halaman dibuka dengan token tersimpan: pastikan masih berlaku dan ambil izin toko.
+  // Saat halaman dibuka: pakai sesi seller yang ada, atau ikuti sesi web pelanggan (satu akun, tanpa masuk dua kali).
+  // Lalu pastikan token masih berlaku dan ambil izin toko.
   useEffect(() => {
-    if (!tokenStore.get()) return;
     let batal = false;
-    // Akun tanpa toko: cukup pastikan token masih berlaku (untuk formulir ajukan toko).
-    const cek = punyaPeranToko(bacaUser())
-      ? request('GET', '/seller/me').then((json) => {
+    (async () => {
+      if (!tokenStore.get()) {
+        const tp = tokenPelanggan();
+        if (!tp) return;
+        tokenStore.set(tp);
+        try {
+          const d = (await request('GET', '/me')).data as SellerUser;
+          const bersih: SellerUser = { id: d.id, name: d.name, email: d.email, roles: Array.isArray(d.roles) ? d.roles : [] };
+          simpanUser(bersih);
+          if (!batal) setUser(bersih);
+        } catch {
+          tokenStore.clear();
+          simpanUser(null);
+          if (!batal) {
+            setUser(null);
+            setReady(true);
+          }
+          return;
+        }
+      }
+      try {
+        // Akun tanpa toko: cukup pastikan token masih berlaku (untuk formulir ajukan toko).
+        if (punyaPeranToko(bacaUser())) {
+          const json = await request('GET', '/seller/me');
           if (!batal) setMe(json.data as SellerMe);
-        })
-      : request('GET', '/store-applications');
-    cek
-      .then(() => undefined)
-      .catch(() => {
+        } else {
+          await request('GET', '/store-applications');
+        }
+      } catch {
         if (!batal) bersihkan();
-      })
-      .finally(() => {
+      } finally {
         if (!batal) setReady(true);
-      });
+      }
+    })();
     return () => {
       batal = true;
     };
