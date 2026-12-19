@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ApiError } from '../api';
 import { useAuth } from '../auth';
+import { LogoMerek } from '../branding';
 
 export default function Login() {
   const { login } = useAuth();
@@ -36,7 +37,7 @@ export default function Login() {
   return (
     <div className="login-wrap">
       <form className="card login-card" onSubmit={kirim}>
-        <h1>Nexora Seller</h1>
+        <h1><LogoMerek akhiran="Seller" tinggi={36} /></h1>
         <p className="muted">Masuk dengan akun Nexora Anda. Setelah masuk, Anda bisa mengajukan buka toko.</p>
         {error && <div className="error-box">{error}</div>}
         <label className="field">

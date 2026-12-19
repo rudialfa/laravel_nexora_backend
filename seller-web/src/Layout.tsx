@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from './auth';
+import { LogoMerek } from './branding';
 import { NAV } from './nav';
 
 export default function Layout() {
@@ -14,7 +15,7 @@ export default function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          Nexora Seller
+          <LogoMerek akhiran="Seller" />
           <small>{me ? me.store.name : 'Belum punya toko'}</small>
         </div>
         <nav className="nav">

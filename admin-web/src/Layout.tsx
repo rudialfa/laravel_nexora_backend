@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from './auth';
+import { LogoMerek } from './branding';
 import { NAV } from './nav';
 
 export default function Layout() {
@@ -12,7 +13,9 @@ export default function Layout() {
   return (
     <div className="shell">
       <aside className="sidebar">
-        <div className="brand">Nexora Admin</div>
+        <div className="brand">
+          <LogoMerek akhiran="Admin" />
+        </div>
         {grup.map((g) => (
           <div key={g}>
             <div className="nav-group">{g}</div>

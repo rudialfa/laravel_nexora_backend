@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth';
+import { LogoMerek, namaMerek, useMerek } from './branding';
 import { useCart } from './cart';
 import { useFetch } from './hooks';
 import type { Kategori } from './types';
 
 export default function Layout() {
+  useMerek();
   const { user } = useAuth();
   const { jumlah } = useCart();
   const nav = useNavigate();
@@ -23,10 +25,10 @@ export default function Layout() {
       <header className="head">
         <div className="wrap head-baris">
           <Link to="/" className="logo">
-            Nexora
+            <LogoMerek tinggi={32} />
           </Link>
           <form className="cari" onSubmit={cari} role="search">
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari produk di Nexora" maxLength={100} aria-label="Cari produk" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={"Cari produk di " + namaMerek()} maxLength={100} aria-label="Cari produk" />
             <button className="btn primary" type="submit">
               Cari
             </button>
@@ -67,8 +69,8 @@ export default function Layout() {
       </main>
       <footer className="foot">
         <div className="wrap row between">
-          <span>Nexora - marketplace dan layanan digital</span>
-          <Link to="/buka-toko">Buka toko di Nexora</Link>
+          <span>{namaMerek()} - marketplace dan layanan digital</span>
+          <Link to="/buka-toko">Buka toko di {namaMerek()}</Link>
         </div>
       </footer>
     </div>

@@ -21,7 +21,7 @@ h2 { font-size: 16px; margin: 0 0 12px; }
 .nav-group { font-size: 11px; text-transform: uppercase; color: var(--muted); margin: 14px 8px 4px; letter-spacing: 0.04em; }
 .nav-link { display: block; padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none; }
 .nav-link:hover { background: #f1f5f9; }
-.nav-link.active { background: #fff1e8; color: var(--primary); font-weight: 600; }
+.nav-link.active { background: var(--pri-lembut, #fff1e8); color: var(--primary); font-weight: 600; }
 .main { flex: 1; min-width: 0; }
 .topbar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line); }
 .content { padding: 24px; max-width: 1200px; }
@@ -30,7 +30,7 @@ h2 { font-size: 16px; margin: 0 0 12px; }
 .btn { border: 1px solid var(--line); background: #fff; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; }
 .btn:hover { background: #f1f5f9; }
 .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--pri-on, #fff); }
 .btn.primary:hover { filter: brightness(0.95); }
 
 input, select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; background: #fff; }

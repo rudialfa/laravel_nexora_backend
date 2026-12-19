@@ -9,18 +9,18 @@ a{color:var(--pri)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
 .card.pad{padding:16px}
 .shell{display:flex;min-height:100vh}
-.sidebar{width:220px;background:#0f2e2b;color:#dff3f0;padding:16px 0;flex-shrink:0}
-.brand{font-weight:700;font-size:17px;padding:0 18px 16px;color:#fff}.brand small{display:block;font-weight:400;font-size:12px;color:#9fd1cb;margin-top:2px}
-.nav-group{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#7fb3ad;padding:12px 18px 4px}
-.nav-link{display:block;padding:9px 18px;color:#dff3f0;text-decoration:none}
-.nav-link:hover{background:#15413d}.nav-link.active{background:var(--pri);color:#fff}
+.sidebar{width:220px;background:var(--side,#0f2e2b);color:var(--side-tx,#dff3f0);padding:16px 0;flex-shrink:0}
+.brand{font-weight:700;font-size:17px;padding:0 18px 16px;color:#fff}.brand small{display:block;font-weight:400;font-size:12px;color:var(--side-mut,#9fd1cb);margin-top:2px}
+.nav-group{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--side-mut2,#7fb3ad);padding:12px 18px 4px}
+.nav-link{display:block;padding:9px 18px;color:var(--side-tx,#dff3f0);text-decoration:none}
+.nav-link:hover{background:rgba(255,255,255,.08)}.nav-link.active{background:var(--pri);color:var(--pri-on,#fff)}
 .main{flex:1;min-width:0;display:flex;flex-direction:column}
 .topbar{display:flex;justify-content:flex-end;align-items:center;gap:12px;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line)}
 .content{padding:20px;max-width:1100px;width:100%}
 .page-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .btn{display:inline-block;border:1px solid var(--line);background:#fff;color:var(--tx);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
 .btn:hover:not(:disabled){background:#f0f3f7}.btn:disabled,.btn.disabled{opacity:.55;cursor:not-allowed}
-.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}.btn.primary:hover:not(:disabled){background:var(--pri-d)}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:var(--pri-on,#fff)}.btn.primary:hover:not(:disabled){background:var(--pri-d)}
 .btn.danger{color:var(--bad);border-color:#efc3c3}.btn.danger:hover:not(:disabled){background:#fdeeee}
 .btn.sm{padding:4px 10px;font-size:13px}
 input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #cfd6df;border-radius:8px;background:#fff;color:var(--tx);width:100%}

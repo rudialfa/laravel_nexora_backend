@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { request, toPage, type Meta } from './api';
+import { namaMerek } from './branding';
 import { pesanGalat } from './errors';
 
 type Params = Record<string, string | number | boolean | undefined>;
@@ -92,6 +93,6 @@ export function useDebounced<T>(value: T, ms = 300): T {
 
 export function useJudul(judul: string): void {
   useEffect(() => {
-    document.title = (judul ? judul + ' | ' : '') + 'Nexora';
+    document.title = (judul ? judul + ' | ' : '') + namaMerek();
   }, [judul]);
 }

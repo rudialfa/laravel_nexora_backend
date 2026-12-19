@@ -6,6 +6,7 @@ import { AuthProvider } from './auth';
 import { CartProvider } from './cart';
 import { BatasGalat, GulirKeAtas } from './galat';
 import './styles.css';
+import { mulaiMerek } from './branding';
 
 // Alamat lama (/#/halaman dan /belanja/halaman) diubah menjadi /halaman, sehingga tautan yang sudah tersimpan tetap jalan.
 {
@@ -14,6 +15,7 @@ import './styles.css';
   else if (pathname === '/belanja' || pathname.startsWith('/belanja/')) window.history.replaceState(null, '', pathname.slice('/belanja'.length) || '/');
 }
 
+mulaiMerek();
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <BrowserRouter>
