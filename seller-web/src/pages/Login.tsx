@@ -37,7 +37,7 @@ export default function Login() {
     <div className="login-wrap">
       <form className="card login-card" onSubmit={kirim}>
         <h1>Nexora Seller</h1>
-        <p className="muted">Masuk dengan akun Nexora Anda. Belum punya toko? Setelah masuk, Anda bisa mengajukan buka toko.</p>
+        <p className="muted">Masuk dengan akun Nexora Anda. Setelah masuk, Anda bisa mengajukan buka toko.</p>
         {error && <div className="error-box">{error}</div>}
         <label className="field">
           <span className="field-label">Email</span>
@@ -58,6 +58,9 @@ export default function Login() {
         <button className="btn primary" type="submit" disabled={busy}>
           {busy ? 'Memproses...' : 'Masuk'}
         </button>
+        <p className="muted">
+          Belum punya akun? <a href="/#/daftar">Daftar akun Nexora</a>, lalu kembali ke sini untuk mengajukan buka toko.
+        </p>
       </form>
     </div>
   );
